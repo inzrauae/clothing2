@@ -10,13 +10,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Product extends Model
 {
     protected $fillable = [
-        'design_no', 'name', 'slug', 'description', 'image', 'size_type', 'colours',
+        'design_no', 'name', 'slug', 'description', 'details', 'image', 'images', 'size_type', 'colours',
         'price', 'price_large', 'compare_price', 'price_from', 'tag',
         'is_signature', 'is_active', 'in_stock', 'sort_order',
     ];
 
     protected $casts = [
         'colours' => 'array',
+        'images' => 'array',
         'price' => 'integer',
         'price_large' => 'integer',
         'compare_price' => 'integer',
@@ -54,7 +55,39 @@ class Product extends Model
             return null;
         }
 
-        return str_starts_with($this->image, 'http') ? $this->image : asset($this->image);
+        return self::url($this->image);
+    }
+
+    /** Main photo first, then the rest of the gallery (no duplicates). */
+    public function galleryUrls(): array
+    {
+        $paths = array_values(array_unique(array_filter([$this->image, ...($this->images ?? [])])));
+
+        return array_map(fn (string $p) => self::url($p), $paths);
+    }
+
+    /** Detail lines ("Fabric: …") as a list. */
+    public function detailLines(): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $this->details))));
+    }
+
+    private static function url(string $path): string
+    {
+        return str_starts_with($path, 'http') ? $path : asset($path);
+    }
+
+    /** True when the size takes the larger-size price (waist 38"+ or 2XL and up). */
+    public static function isLargeSize(?string $size): bool
+    {
+        if ($size === null || $size === '') {
+            return false;
+        }
+        if (is_numeric($size)) {
+            return (int) $size >= (int) config('store.large_from', 38);
+        }
+
+        return in_array($size, config('store.large_alpha', []), true);
     }
 
     /** Sizes offered for this product. */
@@ -69,7 +102,7 @@ class Product extends Model
         if ($this->price === null) {
             return null;
         }
-        if ($this->price_large && is_numeric($size) && (int) $size >= (int) config('store.large_from', 38)) {
+        if ($this->price_large && self::isLargeSize($size)) {
             return $this->price_large;
         }
 
@@ -82,8 +115,10 @@ class Product extends Model
         return [
             'id' => $this->design_no,
             'name' => $this->name,
-            'cats' => $this->categories->pluck('name')->values()->all(),
+            'cats' => $this->categories->sortBy('sort_order')->pluck('name')->values()->all(),
             'img' => $this->image_url ?? '',
+            'imgs' => $this->galleryUrls(),
+            'details' => $this->detailLines(),
             'tag' => $this->tag ?: null,
             'price' => $this->price,
             'priceLarge' => $this->price_large,

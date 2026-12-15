@@ -1,2 +1,6 @@
 ﻿# cPanel upload package (contains the app secret key)
 dooo-store-cpanel.zip
+
+# Raw product photo downloads (web-ready copies live in images/products)
+assets/*-2026*/
+assets/*-2026*.zip

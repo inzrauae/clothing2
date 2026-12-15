@@ -54,10 +54,10 @@
         <span class="eyebrow">The Trouser Edit</span>
         <h2>The Atelier Portfolio</h2>
       </div>
-      <p class="lead">Our signature office trousers — tailored to sculpt, made to move. Eight timeless colours, every size from 28 to 46.</p>
+      <p class="lead">Our signature office trousers — tailored to sculpt, made to move. Seven timeless colours, waist sizes from 28 to 46.</p>
     </div>
     <div class="tr-grid" id="trGrid"></div>
-    <p class="price-note">Sizes 28"–36" <b>Rs. 1,840</b> &nbsp;·&nbsp; Sizes 38"–46" <b>Rs. 2,040</b> &nbsp;·&nbsp; Colours: Navy, Ivory, Black, Honey Beige, Dark Brown, Grey, Olive Green, Dark Burgundy</p>
+    <p class="price-note">Sizes 28"–36" <b>Rs. 1,840</b> &nbsp;·&nbsp; Sizes 38" and up <b>Rs. 2,040</b> &nbsp;·&nbsp; Colours: Black, Navy, Honey Beige, Dark Brown, Grey, Dark Burgundy, Olive Green</p>
   </div>
 </section>
 
@@ -80,7 +80,7 @@
       <a href="{{ url('shop') }}?cat=Linen" class="col col-a rv-up"><img src="{{ asset('images/premium/white-collection.webp') }}" alt="Woman in a white linen shirt and wide-leg trousers in a warm ivory courtyard" width="1024" height="1536" loading="lazy" decoding="async"><div class="col-label"><small>The Signature</small><h3>White by dooo</h3><span>Discover</span></div></a>
       <a href="{{ url('shop') }}?cat=Linen" class="col col-b rv-up d1"><img src="{{ asset('images/premium/linen-collection.webp') }}" alt="White embroidered kurtha and matching trousers in soft natural light" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Breathable &amp; light</small><h3>Linen by dooo</h3><span>Shop linen</span></div></a>
       <a href="{{ url('shop') }}?cat=Trousers" class="col col-c rv-up d2"><img src="{{ asset('images/premium/office-collection.webp') }}" alt="Woman in a black blouse and tailored black trousers beside a limestone building" width="1024" height="1536" loading="lazy" decoding="async"><div class="col-label"><small>Desk to dinner</small><h3>The Office Edit</h3><span>Shop trousers</span></div></a>
-      <a href="{{ url('shop') }}?cat=Frocks" class="col col-d rv-up d1"><img src="{{ asset('images/premium/frocks-collection.webp') }}" alt="Woman wearing a belted navy, white and red check frock in a sunlit courtyard" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Easy elegance</small><h3>Frocks</h3><span>Shop frocks</span></div></a>
+      <a href="{{ url('shop') }}?cat={{ urlencode('Frocks & Dresses') }}" class="col col-d rv-up d1"><img src="{{ asset('images/premium/frocks-collection.webp') }}" alt="Woman wearing a belted navy, white and red check frock in a sunlit courtyard" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Easy elegance</small><h3>Frocks</h3><span>Shop frocks</span></div></a>
     </div>
   </div>
 </section>
@@ -97,9 +97,8 @@
         <button class="on" data-f="All">All</button>
         <button data-f="Trousers">Trousers</button>
         <button data-f="Linen">Linen</button>
-        <button data-f="Frocks">Frocks</button>
-        <button data-f="Sets">Sets</button>
-        <button data-f="Tops">Tops</button>
+        <button data-f="Frocks &amp; Dresses">Frocks</button>
+        <button data-f="Kurtha &amp; Co-ord Sets">Sets</button>
       </div>
     </div>
     <div class="p-grid" id="pGrid"></div>

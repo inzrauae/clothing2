@@ -44,6 +44,10 @@
           <div class="f full {{ $err('description') }}"><label for="description">Description</label>
             <textarea class="in" id="description" name="description" rows="4" maxlength="3000" placeholder="Fabric, fit and styling notes">{{ old('description', $product->description) }}</textarea>
             @error('description')<span class="err">{{ $message }}</span>@enderror</div>
+          <div class="f full {{ $err('details') }}"><label for="details">Product details</label>
+            <textarea class="in" id="details" name="details" rows="6" maxlength="3000" placeholder="Fabric: Imported 100% Linen Material&#10;Fit: Comfortable A-line fit">{{ old('details', $product->details) }}</textarea>
+            <span class="hint">One per line, as “Label: value”. Shown in the Details section of the product page.</span>
+            @error('details')<span class="err">{{ $message }}</span>@enderror</div>
         </div>
       </section>
 
@@ -57,8 +61,9 @@
             <div class="prefix"><span>Rs.</span><input class="in" id="compare_price" type="number" min="0" name="compare_price" value="{{ old('compare_price', $product->compare_price) }}"></div>
             <span class="hint">Shown crossed out next to the price.</span>
             @error('compare_price')<span class="err">{{ $message }}</span>@enderror</div>
-          <div class="f {{ $err('price_large') }}" data-waist-only><label for="price_large">Price for sizes 38″ and up</label>
+          <div class="f {{ $err('price_large') }}"><label for="price_large">Price for larger sizes</label>
             <div class="prefix"><span>Rs.</span><input class="in" id="price_large" type="number" min="0" name="price_large" value="{{ old('price_large', $product->price_large) }}" placeholder="Same as price"></div>
+            <span class="hint">Applies to waist 38″ and up, or 2XL and up.</span>
             @error('price_large')<span class="err">{{ $message }}</span>@enderror</div>
           <div class="f full"><label class="switch"><input type="checkbox" name="price_from" value="1" @checked($bool('price_from', false))><span class="tr"></span><span><b>Show as “From” price</b><small>Use when the price varies by option.</small></span></label></div>
         </div>
@@ -69,8 +74,9 @@
         <div class="card-b form-grid">
           <div class="f {{ $err('size_type') }}"><label for="size_type">Size type <i>*</i></label>
             <select class="in" id="size_type" name="size_type">
-              <option value="waist" @selected(old('size_type', $product->size_type) === 'waist')>Waist sizes · {{ implode(', ', config('store.sizes.waist')) }}</option>
-              <option value="alpha" @selected(old('size_type', $product->size_type) === 'alpha')>Letter sizes · {{ implode(', ', config('store.sizes.alpha')) }}</option>
+              @foreach(config('store.sizes') as $type => $sizes)
+                <option value="{{ $type }}" @selected(old('size_type', $product->size_type) === $type)>{{ config('store.size_labels.'.$type, $type) }} · {{ implode(', ', $sizes) }}</option>
+              @endforeach
             </select>
             @error('size_type')<span class="err">{{ $message }}</span>@enderror</div>
           <div class="f"><label for="sort_order">Display order</label>
@@ -104,6 +110,14 @@
           <p class="hint" style="font-size:12px;color:var(--muted);margin-top:10px">Tip: portrait photos (4:5) on a plain background look best. Click or drop an image to replace.</p>
           @if($product->image)
             <label class="switch" style="margin-top:10px"><input type="checkbox" id="remove_image" name="remove_image" value="1"><span class="tr"></span><span>Remove current photo</span></label>
+          @endif
+          @if(count($product->images ?? []) > 1)
+            <p class="hint" style="font-size:12px;color:var(--muted);margin:14px 0 8px">Gallery · {{ count($product->images) }} photos shown on the product page</p>
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px">
+              @foreach($product->galleryUrls() as $url)
+                <img src="{{ $url }}" alt="" loading="lazy" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;border:1px solid var(--line)">
+              @endforeach
+            </div>
           @endif
         </div>
       </section>

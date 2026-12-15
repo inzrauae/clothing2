@@ -38,11 +38,22 @@ return [
 
     'sizes' => [
         'waist' => ['28', '30', '32', '34', '36', '38', '40', '42', '44', '46'],
+        'waist40' => ['28', '30', '32', '34', '36', '38', '40'],
         'alpha' => ['M', 'L', 'XL', '2XL', '3XL'],
+        'alpha4' => ['M', 'L', 'XL', '2XL', '3XL', '4XL'],
     ],
 
-    // Waist size from which the "large" trouser price applies
+    // Labels for the size types (admin product form)
+    'size_labels' => [
+        'waist' => 'Waist sizes 28–46',
+        'waist40' => 'Waist sizes 28–40',
+        'alpha' => 'Letter sizes M–3XL',
+        'alpha4' => 'Letter sizes M–4XL',
+    ],
+
+    // Sizes from which the "larger sizes" price applies: waist 38"+ and these letter sizes
     'large_from' => 38,
+    'large_alpha' => ['2XL', '3XL', '4XL'],
 
     'order_statuses' => [
         'pending' => 'Pending',

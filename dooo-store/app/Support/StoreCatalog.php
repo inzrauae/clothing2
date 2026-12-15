@@ -16,6 +16,7 @@ class StoreCatalog
             'COLOURS' => config('store.colours'),
             'SIZES' => config('store.sizes'),
             'CATS' => Category::query()->active()->ordered()->pluck('name')->values()->all(),
+            'CAT_DESC' => Category::query()->active()->pluck('description', 'name')->all(),
             'products' => $products->map->toStorefront()->values()->all(),
             'settings' => collect(setting_all())->only([
                 'store_name', 'tagline', 'whatsapp', 'whatsapp_display', 'phone', 'phone_display', 'email', 'address',

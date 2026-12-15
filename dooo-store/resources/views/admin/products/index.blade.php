@@ -40,7 +40,7 @@
           <td class="num">
             @if($p->price === null)<span class="badge s-tbc plain">On request</span>
             @else<b>{{ $p->price_from ? 'From ' : '' }}{{ money($p->price) }}</b>
-              @if($p->price_large)<div class="muted">{{ money($p->price_large) }} for 38+</div>@endif
+              @if($p->price_large)<div class="muted">{{ money($p->price_large) }} larger sizes</div>@endif
               @if($p->compare_price)<div class="muted"><s>{{ money($p->compare_price) }}</s></div>@endif
             @endif
           </td>

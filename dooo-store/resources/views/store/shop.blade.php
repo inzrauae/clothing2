@@ -67,12 +67,8 @@
   const grid = document.getElementById("shopGrid"), search = document.getElementById("search"), sort = document.getElementById("sort");
   const cats = ["All", ...S.CATS];
   const LEADS = {
-    All: "Elegant, high-quality ladies' wear: trousers, linen frocks, tops and co-ord sets, crafted for comfort and confidence.",
-    Trousers: "Tailored to sculpt, made to move. Office, casual, high-waist and wide-leg fits in sizes 28 to 46.",
-    Linen: "Breathable, light and effortlessly elegant. Linen frocks, tops and sets for warm days.",
-    Frocks: "Easy elegance for every day, from casual checks to modern sleeveless linen.",
-    Sets: "Coordinated kurtha, waistcoat and linen sets. One easy choice, beautifully put together.",
-    Tops: "Versatile tops and blouses that pair perfectly with your favourite dooo trousers."
+    All: "Elegant, high-quality ladies' wear: trousers, linen frocks, kurtha and co-ord sets, crafted for comfort and confidence.",
+    ...(window.DOOO.CAT_DESC || {})
   };
   const state = {
     cat: cats.includes(S.qs("cat")) ? S.qs("cat") : "All",
@@ -81,7 +77,7 @@
   };
   search.value = state.q; sort.value = state.sort;
 
-  document.getElementById("shopFilters").innerHTML = cats.map((c) => `<button data-f="${c}" role="tab">${c}</button>`).join("");
+  document.getElementById("shopFilters").innerHTML = cats.map((c) => `<button data-f="${S.esc(c)}" role="tab">${S.esc(c)}</button>`).join("");
 
   const sync = () => {
     const p = new URLSearchParams();
@@ -102,8 +98,8 @@
     if (state.sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
 
     document.querySelectorAll("#shopFilters button").forEach((b) => { b.classList.toggle("on", b.dataset.f === state.cat); b.setAttribute("aria-selected", b.dataset.f === state.cat); });
-    document.getElementById("shopTitle").innerHTML = state.cat === "All" ? "The <em>Collection</em>" : `${state.cat} <em>by dooo</em>`;
-    document.getElementById("shopLead").textContent = LEADS[state.cat];
+    document.getElementById("shopTitle").innerHTML = state.cat === "All" ? "The <em>Collection</em>" : `${S.esc(state.cat)} <em>by dooo</em>`;
+    document.getElementById("shopLead").textContent = LEADS[state.cat] || LEADS.All;
     document.getElementById("crumbCat").textContent = state.cat === "All" ? "Shop" : state.cat;
     document.title = (state.cat === "All" ? "Shop Ladies' Wear" : state.cat) + " — dooo";
     document.getElementById("resultCount").innerHTML = `Showing <b>${list.length}</b> ${list.length === 1 ? "piece" : "pieces"}${q ? ` for “${S.esc(state.q)}”` : ""}`;

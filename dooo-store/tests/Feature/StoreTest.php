@@ -61,11 +61,12 @@ class StoreTest extends TestCase
 
         $html = $this->get('/shop')->assertOk()->getContent();
         $this->assertStringContainsString('Renamed Trouser', $html);
-        $this->assertStringNotContainsString('The Executive High Waist', $html);
+        $this->assertStringNotContainsString('High Waist Formal Office Pant with Side Pockets', $html);
     }
 
     public function test_order_is_priced_on_the_server_not_the_browser(): void
     {
+        Product::where('design_no', '35')->update(['price' => null, 'price_large' => null]);
         $res = $this->postJson('/orders', $this->orderPayload([
             ['id' => '02', 'size' => '32', 'colour' => 'Navy', 'qty' => 2, 'price' => 1],   // forged price is ignored
             ['id' => '04', 'size' => '40', 'colour' => 'Black', 'qty' => 1],                // large size price
@@ -79,6 +80,31 @@ class StoreTest extends TestCase
         $this->assertSame('0771234567', $order->phone);
         $this->assertSame(1, Customer::count());
         $this->assertStringStartsWith('https://wa.me/94761400696?text=', $res->json('whatsapp_url'));
+    }
+
+    public function test_letter_sizes_2xl_and_up_take_the_larger_price(): void
+    {
+        $res = $this->postJson('/orders', $this->orderPayload([
+            ['id' => '18', 'size' => 'XL', 'qty' => 1],
+            ['id' => '18', 'size' => '2XL', 'qty' => 1],
+            ['id' => '34', 'size' => '4XL', 'qty' => 1],
+        ]))->assertCreated();
+
+        $order = Order::where('ref', $res->json('ref'))->firstOrFail();
+        $this->assertSame(1790 + 1990 + 4990, $order->subtotal);
+    }
+
+    public function test_catalogue_has_the_real_designs_with_photo_galleries(): void
+    {
+        $this->assertSame(33, Product::count());
+        $this->assertNull(Product::where('design_no', '38')->first());
+        $p = Product::where('design_no', '18')->firstOrFail();
+        $this->assertCount(9, $p->galleryUrls());
+        foreach ($p->images as $path) {
+            $this->assertFileExists(public_path($path));
+        }
+        $this->assertContains('Frocks & Dresses', $p->toStorefront()['cats']);
+        $this->assertNotEmpty($p->toStorefront()['details']);
     }
 
     public function test_order_validation_rejects_bad_input(): void
@@ -131,6 +157,7 @@ class StoreTest extends TestCase
     public function test_admin_can_price_items_and_update_an_order(): void
     {
         $owner = User::create(['name' => 'Owner', 'email' => 'owner@test.lk', 'password' => 'password', 'role' => 'owner']);
+        Product::where('design_no', '35')->update(['price' => null, 'price_large' => null]);
         $ref = $this->postJson('/orders', $this->orderPayload([['id' => '35', 'size' => 'L', 'qty' => 2]]))->json('ref');
         $order = Order::with('items')->where('ref', $ref)->first();
         $item = $order->items->first();

@@ -17,7 +17,12 @@
   const find = (id) => products.find((p) => p.id === String(id));
   const imgSrc = (p) => (/^(https?:|\/)/.test(p.img || "") ? p.img : "images/premium/" + p.img);
   const sizesOf = (p) => SIZES[p.sizes] || SIZES.alpha;
-  const priceFor = (p, size) => (p.price == null ? null : p.priceLarge && size && +size >= 38 ? p.priceLarge : p.price);
+  const LARGE_ALPHA = ["2XL", "3XL", "4XL"];
+  const isWaist = (p) => String(p.sizes || "").startsWith("waist");
+  const isLarge = (size) => !!size && (/^\d+$/.test(size) ? +size >= 38 : LARGE_ALPHA.includes(size));
+  const largeLabel = (p) => (isWaist(p) ? `sizes 38"+` : "2XL and up");
+  const priceFor = (p, size) => (p.price == null ? null : p.priceLarge && isLarge(size) ? p.priceLarge : p.price);
+  const catUrl = (c) => "shop?cat=" + encodeURIComponent(c);
   const priceHTML = (p) =>
     p.price == null
       ? "Price on request"
@@ -189,7 +194,7 @@
   <button class="close" id="mclose">Close ✕</button>
   <a href="./">Home</a>
   <a href="shop">Shop All</a>
-  ${CATS.map((c) => `<a href="shop?cat=${c}" class="sub">${c}</a>`).join("")}
+  ${CATS.map((c) => `<a href="${catUrl(c)}" class="sub">${esc(c)}</a>`).join("")}
   <a href="about">Our Story</a>
   <a href="shipping">Shipping &amp; Returns</a>
   <a href="contact">Contact &amp; Support</a>
@@ -210,7 +215,7 @@
         <h5>Shop</h5>
         <ul>
           <li><a href="shop">Shop All</a></li>
-          ${CATS.map((c) => `<li><a href="shop?cat=${c}">${c}</a></li>`).join("")}
+          ${CATS.map((c) => `<li><a href="${catUrl(c)}">${esc(c)}</a></li>`).join("")}
         </ul>
       </div>
       <div>
@@ -346,7 +351,7 @@
   /* ---------------- size / colour options ---------------- */
   const optsHTML = (p) => `
 <div class="opt">
-  <div class="opt-head"><span>Size${p.sizes === "waist" ? ` <small>· waist in inches</small>` : ""}</span>
+  <div class="opt-head"><span>Size${isWaist(p) ? ` <small>· waist in inches</small>` : ""}</span>
     <a href="${waLink(`Hi dooo! Could you help me choose a size for Design No ${p.id} — ${p.name}?`)}" target="_blank" rel="noopener">Need size help?</a></div>
   <div class="size-opts">${sizesOf(p).map((s) => `<button type="button" data-size="${s}">${s}</button>`).join("")}</div>
 </div>
@@ -491,7 +496,7 @@ ${p.colours
 
   window.Store = {
     WA, COLOURS, SIZES, CATS, products, PAGE,
-    esc, fmt, waLink, find, imgSrc, sizesOf, priceFor, priceHTML, qs,
+    esc, fmt, waLink, find, imgSrc, sizesOf, priceFor, priceHTML, qs, isWaist, largeLabel, catUrl,
     Cart, Wish, onChange, toast, buzz, card, optsHTML, bindOpts, validOpts, quickAdd, enhance, sweepImages
   };
 })();

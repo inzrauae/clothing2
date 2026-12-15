@@ -46,34 +46,54 @@
     return;
   }
 
-  const cat = p.cats[0];
+  const cat = p.cats[0] || "";
   const fabric = /linen/i.test(p.name) ? "Breathable linen fabric" : /cutlon/i.test(p.name) ? "Soft, easy-care cutlon fabric"
     : p.cats.includes("Trousers") ? "Premium suiting fabric with a smooth drape" : "Carefully selected premium fabric";
+  const imgs = p.imgs && p.imgs.length ? p.imgs : [S.imgSrc(p)];
+  const detailItem = (line) => {
+    const i = line.indexOf(":");
+    return i > 0 && i < 40 ? `<li><b>${esc(line.slice(0, i))}:</b> ${esc(line.slice(i + 1).trim())}</li>` : `<li>${esc(line)}</li>`;
+  };
+  const detailsHTML = p.details && p.details.length
+    ? [...p.details.map(detailItem),
+       p.colours ? `<li><b>Colours:</b> ${esc(p.colours.join(", "))}</li>` : "",
+       `<li>Design number ${p.id}: quote it when contacting us</li>`].join("")
+    : `<li>${fabric}</li>
+          <li>Design number ${p.id}: quote it when contacting us</li>
+          <li>${p.colours ? `${p.colours.length} colours: ${p.colours.join(", ")}` : "Colour as pictured"}</li>
+          <li>Crafted with attention to detail for comfort and a flattering fit</li>`;
+  const descHTML = String(p.desc || "").split(/\n\s*\n/).filter(Boolean).map((t) => `<p class="pd-desc">${esc(t)}</p>`).join("");
   document.title = `${p.name} — Design No ${p.id} — dooo`;
   document.querySelector('meta[name="description"]').content = `${p.name} (Design No ${p.id}) by dooo. ${p.desc}`;
 
-  const sizeGuide = p.sizes === "waist"
+  const sizes = S.sizesOf(p), small = sizes.filter((s) => !/^(38|40|42|44|46|2XL|3XL|4XL)$/.test(s)), large = sizes.filter((s) => !small.includes(s));
+  const range = (list, unit) => list.length > 1 ? `${list[0]}${unit}–${list[list.length - 1]}${unit}` : `${list[0] || ""}${unit}`;
+  const priceBands = p.price != null && p.priceLarge && large.length
+    ? `<p style="margin-top:10px">Sizes ${range(small, S.isWaist(p) ? '"' : "")}: <b>${fmt(p.price)}</b> · Sizes ${range(large, S.isWaist(p) ? '"' : "")}: <b>${fmt(p.priceLarge)}</b></p>` : "";
+  const sizeGuide = S.isWaist(p)
     ? `<p>Trouser sizes are your waist measurement in inches. Measure around your natural waist and choose the closest size.</p>
-       <table class="size-table"><tr><th>Size</th>${S.SIZES.waist.slice(0, 5).map((s) => `<td>${s}"</td>`).join("")}</tr>
-       <tr><th>Size</th>${S.SIZES.waist.slice(5).map((s) => `<td>${s}"</td>`).join("")}</tr></table>
-       ${p.priceLarge ? `<p style="margin-top:10px">Sizes 28"–36": <b>${fmt(p.price)}</b> · Sizes 38"–46": <b>${fmt(p.priceLarge)}</b></p>` : ""}`
-    : `<p>Available in ${S.SIZES.alpha.join(", ")}. Between sizes? Send us your bust, waist and hip measurements on WhatsApp and we'll recommend the right fit.</p>`;
+       <table class="size-table"><tr><th>Size</th>${sizes.slice(0, 5).map((s) => `<td>${s}"</td>`).join("")}</tr>
+       ${sizes.length > 5 ? `<tr><th>Size</th>${sizes.slice(5).map((s) => `<td>${s}"</td>`).join("")}</tr>` : ""}</table>
+       ${priceBands}<p style="margin-top:10px">The full size chart is in the product photos.</p>`
+    : `<p>Available in ${sizes.join(", ")}. The size chart is in the product photos. Between sizes? Send us your bust, waist and hip measurements on WhatsApp and we'll recommend the right fit.</p>${priceBands}`;
 
   root.innerHTML = `
-  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span><a href="shop.html">Shop</a></span><span><a href="shop.html?cat=${cat}">${cat}</a></span><span>No. ${p.id}</span></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span><a href="shop.html">Shop</a></span><span><a href="${S.catUrl(cat)}">${esc(cat)}</a></span><span>No. ${p.id}</span></nav>
   <div class="pd-grid">
     <div class="pd-media">
       <div class="pd-frame" id="frame">
         ${p.tag ? `<span class="tag">${esc(p.tag)}</span>` : ""}
-        <img src="${S.imgSrc(p)}" data-ph="Design No · ${p.id}" alt="${esc(p.name)}, design number ${p.id}" fetchpriority="high">
+        <img src="${esc(imgs[0])}" data-ph="Design No · ${p.id}" alt="${esc(p.name)}, design number ${p.id}" fetchpriority="high">
         <button class="p-wish" data-wish="${p.id}" aria-label="Save ${esc(p.name)}"><svg><use href="#i-heart"/></svg></button>
+        ${imgs.length > 1 ? `<button class="pd-nav prev" type="button" data-step="-1" aria-label="Previous photo">‹</button><button class="pd-nav next" type="button" data-step="1" aria-label="Next photo">›</button><span class="pd-count" id="pdCount">1 / ${imgs.length}</span>` : ""}
       </div>
+      ${imgs.length > 1 ? `<div class="pd-thumbs" id="thumbs">${imgs.map((src, i) => `<button type="button" data-i="${i}" class="${i ? "" : "on"}" aria-label="Photo ${i + 1} of ${imgs.length}"><img src="${esc(src)}" alt="" loading="lazy" decoding="async"></button>`).join("")}</div>` : ""}
     </div>
     <div class="pd-info">
       <div class="dn">Design No · ${p.id} · ${p.cats.join(" · ")}</div>
       <h1>${esc(p.name)}</h1>
       <div class="pd-price" id="price"></div>
-      <p class="pd-desc">${esc(p.desc)}</p>
+      ${descHTML}
       <div id="opts">${S.optsHTML(p)}</div>
       <div class="opt-head" style="margin-top:6px"><span>Quantity</span></div>
       <div class="pd-buy">
@@ -89,12 +109,7 @@
         <div><svg><use href="#i-headset"/></svg><span><b>24/7 support</b>We're a message away</span></div>
       </div>
       <div class="pd-acc">
-        <details open><summary>Details</summary><div class="acc-body"><ul>
-          <li>${fabric}</li>
-          <li>Design number ${p.id}: quote it when contacting us</li>
-          <li>${p.colours ? `${p.colours.length} colours: ${p.colours.join(", ")}` : "Colour as pictured"}</li>
-          <li>Crafted with attention to detail for comfort and a flattering fit</li>
-        </ul></div></details>
+        <details open><summary>Details</summary><div class="acc-body"><ul>${detailsHTML}</ul></div></details>
         <details id="sizeGuide"><summary>Size guide</summary><div class="acc-body">${sizeGuide}</div></details>
         <details><summary>Delivery, returns &amp; guarantee</summary><div class="acc-body">
           <p>Fast islandwide delivery across Sri Lanka. Open and inspect your order before payment. Exchanges are available for size issues or product defects, and if you receive a damaged or incorrect item we offer a hassle-free exchange or money back on eligible purchases.</p>
@@ -109,7 +124,7 @@
   const showPrice = (size) => {
     if (p.price == null) { priceEl.innerHTML = `<span class="ask">Price on request</span><small>We'll confirm the price with your order</small>`; return; }
     const u = S.priceFor(p, size);
-    priceEl.innerHTML = `${p.compare ? `<s>${fmt(p.compare)}</s>` : ""}${!size && p.from ? "From " : ""}${fmt(u)}${p.priceLarge && !size ? `<small>${fmt(p.priceLarge)} for sizes 38"+</small>` : ""}`;
+    priceEl.innerHTML = `${p.compare ? `<s>${fmt(p.compare)}</s>` : ""}${!size && p.from ? "From " : ""}${fmt(u)}${p.priceLarge && !size ? `<small>${fmt(p.priceLarge)} for ${S.largeLabel(p)}</small>` : ""}`;
   };
   showPrice(null);
 
@@ -134,8 +149,25 @@
     b.onclick = () => (location.href = "cart.html");
   };
 
-  /* zoom on hover (desktop) */
+  /* gallery: thumbnails, arrows, swipe */
   const frame = document.getElementById("frame"), img = frame.querySelector("img");
+  let cur = 0;
+  const show = (i) => {
+    cur = (i + imgs.length) % imgs.length;
+    img.src = imgs[cur];
+    const c = document.getElementById("pdCount"); if (c) c.textContent = `${cur + 1} / ${imgs.length}`;
+    document.querySelectorAll("#thumbs button").forEach((b, k) => { b.classList.toggle("on", k === cur); if (k === cur) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  };
+  if (imgs.length > 1) {
+    document.getElementById("thumbs").addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) show(+b.dataset.i); });
+    frame.addEventListener("click", (e) => { const b = e.target.closest("[data-step]"); if (b) { e.stopPropagation(); show(cur + +b.dataset.step); } });
+    let x0 = null;
+    frame.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+    frame.addEventListener("touchend", (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); x0 = null; });
+    addEventListener("keydown", (e) => { if (e.target.closest("input, textarea, select")) return; if (e.key === "ArrowRight") show(cur + 1); if (e.key === "ArrowLeft") show(cur - 1); });
+  }
+
+  /* zoom on hover (desktop) */
   if (matchMedia("(hover:hover)").matches) {
     frame.addEventListener("mousemove", (e) => {
       const r = frame.getBoundingClientRect();
@@ -149,7 +181,7 @@
   const rel = S.products.filter((x) => x.id !== p.id && x.cats.some((c) => p.cats.includes(c))).slice(0, 4);
   const fill = rel.length < 4 ? S.products.filter((x) => x.id !== p.id && !rel.includes(x)).slice(0, 4 - rel.length) : [];
   document.getElementById("related").innerHTML = [...rel, ...fill].map(S.card).join("");
-  document.getElementById("relatedAll").href = `shop.html?cat=${cat}`;
+  document.getElementById("relatedAll").href = S.catUrl(cat);
 })();
 </script>
 </body>

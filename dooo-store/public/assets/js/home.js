@@ -7,13 +7,13 @@
   const sig = S.products.filter((p) => p.signature);
   document.getElementById("trGrid").innerHTML = sig.map((t, i) => `
   <article class="tr-card d${i % 4}">
-    <a class="tr-img" href="product?id=${t.id}"><span class="tag">${esc(t.tag)}</span><img src="${imgSrc(t)}" data-ph="Design No · ${t.id}" alt="${esc(t.name)}" loading="lazy" decoding="async"></a>
+    <a class="tr-img" href="product?id=${t.id}">${t.tag ? `<span class="tag">${esc(t.tag)}</span>` : ""}<img src="${imgSrc(t)}" data-ph="Design No · ${t.id}" alt="${esc(t.name)}" loading="lazy" decoding="async"></a>
     <div class="tr-body">
       <div class="dn">Design No · ${t.id}</div>
       <h3><a href="product?id=${t.id}">${esc(t.name)}</a></h3>
-      <div class="price"><s>${fmt(t.compare)}</s>${fmt(t.price)}</div>
-      <div class="sizes">Size 28 to 46</div>
-      <div class="swatches">${t.colours.map((c) => `<i style="background:${COLOURS[c]}" title="${esc(c)}"></i>`).join("")}</div>
+      <div class="price">${t.compare ? `<s>${fmt(t.compare)}</s>` : ""}${t.price == null ? "Price on request" : fmt(t.price)}</div>
+      <div class="sizes">${S.isWaist(t) ? "Waist" : "Size"} ${S.sizesOf(t)[0]} to ${S.sizesOf(t).slice(-1)[0]}</div>
+      <div class="swatches">${(t.colours || []).map((c) => `<i style="background:${COLOURS[c]}" title="${esc(c)}"></i>`).join("")}</div>
       <div class="card-actions">
         <a class="ca-1" href="product?id=${t.id}">View Details</a>
         <a class="ca-2" href="#" data-quick="${t.id}">Add to Bag</a>
@@ -30,8 +30,8 @@
     document.querySelectorAll("#filters button").forEach((b) => b.classList.toggle("on", b.dataset.f === f));
     const list = (f === "All" ? rest : S.products.filter((p) => p.cats.includes(f))).slice(0, 8);
     pGrid.innerHTML = list.map(S.card).join("");
-    more.href = f === "All" ? "shop" : `shop?cat=${f}`;
-    more.firstChild.textContent = f === "All" ? "View all designs " : `View all ${f.toLowerCase()} `;
+    more.href = f === "All" ? "shop" : S.catUrl(f);
+    more.firstChild.textContent = f === "All" ? "View all designs " : `View all ${f.split(" & ")[0].toLowerCase()} `;
     S.enhance(pGrid);
   };
   setFilter("All");

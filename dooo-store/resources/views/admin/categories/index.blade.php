@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="page-head">
-  <div><div class="crumb">Catalogue</div><h1>Categories</h1><p>Categories become the filter buttons in your shop (Trousers, Linen, Frocks…).</p></div>
+  <div><div class="crumb">Catalogue</div><h1>Categories</h1><p>Categories become the filter buttons in your shop (Trousers, Frocks &amp; Dresses, Linen…).</p></div>
   <div class="actions"><button class="btn btn-primary" type="button" data-open="newCat"><x-i n="plus"/>Add category</button></div>
 </div>
 
@@ -14,7 +14,7 @@
       <tbody>
       @forelse($categories as $c)
         <tr>
-          <td><b>{{ $c->name }}</b><div class="muted">/shop?cat={{ $c->name }}</div></td>
+          <td><b>{{ $c->name }}</b><div class="muted">/shop?cat={{ urlencode($c->name) }}</div></td>
           <td class="muted" style="max-width:360px">{{ Str::limit($c->description, 110) ?: '—' }}</td>
           <td class="num"><a class="link" href="{{ route('admin.products.index', ['category' => $c->id]) }}">{{ $c->products_count }}</a></td>
           <td class="num">{{ $c->sort_order }}</td>
