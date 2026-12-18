@@ -25,6 +25,8 @@
   </div>
 </section>
 
+<section class="promo-banner tight"><div class="wrap"><figure id="shopBanner" data-base="images/banners/"><img fetchpriority="high" src="images/banners/ladies-trousers-1600.webp" srcset="images/banners/ladies-trousers-800.webp 800w, images/banners/ladies-trousers-1600.webp 1600w" sizes="100vw" alt="dooo Ladies Trousers: Elegance that moves with you. Tailored for comfort, designed for style. Stylish, comfortable, confident." width="1600" height="655" decoding="async"></figure></div></section>
+
 <section class="shop">
   <div class="wrap">
     <div class="shop-bar">
@@ -76,6 +78,22 @@
 (() => {
   const S = Store;
   const grid = document.getElementById("shopGrid"), search = document.getElementById("search"), sort = document.getElementById("sort");
+  const BANNERS = {
+    All: ["ladies-trousers", 655, "dooo Ladies Trousers: Elegance that moves with you. Tailored for comfort, designed for style. Stylish, comfortable, confident."],
+    Linen: ["linen-trousers", 639, "Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance."],
+    other: ["style-elegance", 639, "dooo, Fashionably Elegant: Style that speaks elegance. Timeless fashion, modern you."]
+  };
+  BANNERS.Trousers = BANNERS.All;
+  const bannerBox = document.getElementById("shopBanner");
+  const setBanner = (cat) => {
+    if (!bannerBox) return;
+    const [name, h, alt] = BANNERS[cat] || BANNERS.other, base = bannerBox.dataset.base, img = bannerBox.querySelector("img");
+    if (img.dataset.name === name) return;
+    img.dataset.name = name;
+    img.srcset = `${base}${name}-800.webp 800w, ${base}${name}-1600.webp 1600w`;
+    img.src = `${base}${name}-1600.webp`;
+    img.height = h; img.alt = alt;
+  };
   const cats = ["All", ...S.CATS];
   const LEADS = {
     All: "Elegant, high-quality ladies' wear: trousers, linen frocks, kurtha and co-ord sets, crafted for comfort and confidence.",
@@ -109,6 +127,7 @@
     if (state.sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
 
     document.querySelectorAll("#shopFilters button").forEach((b) => { b.classList.toggle("on", b.dataset.f === state.cat); b.setAttribute("aria-selected", b.dataset.f === state.cat); });
+    setBanner(state.cat);
     document.getElementById("shopTitle").innerHTML = state.cat === "All" ? "The <em>Collection</em>" : `${S.esc(state.cat)} <em>by dooo</em>`;
     document.getElementById("shopLead").textContent = LEADS[state.cat] || LEADS.All;
     document.getElementById("crumbCat").textContent = state.cat === "All" ? "Shop" : state.cat;

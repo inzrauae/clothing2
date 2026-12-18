@@ -48,10 +48,11 @@ class StoreTest extends TestCase
 
     public function test_every_storefront_page_loads(): void
     {
-        foreach (['/', '/shop', '/product?id=02', '/cart', '/checkout', '/wishlist', '/about', '/shipping', '/contact'] as $url) {
+        foreach (['/', '/shop', '/product?id=02', '/cart', '/checkout', '/wishlist', '/about', '/shipping', '/contact', '/refund-policy', '/privacy-policy', '/terms'] as $url) {
             $this->get($url)->assertOk()->assertSee('window.DOOO', false);
         }
         $this->get('/shop.html?cat=Linen')->assertRedirect(url('shop').'?cat=Linen');
+        $this->get('/refund-policy.html')->assertRedirect(url('refund-policy'));
     }
 
     public function test_catalogue_is_served_from_the_database(): void

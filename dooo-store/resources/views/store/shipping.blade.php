@@ -13,6 +13,9 @@
   </div>
 </section>
 
+<!-- Worldwide delivery banner -->
+<section class="promo-banner tight"><div class="wrap"><a href="{{ url('contact') }}" aria-label="Ask about wholesale and international delivery"><img src="{{ asset('images/banners/worldwide-delivery-1600.webp') }}" srcset="{{ asset('images/banners/worldwide-delivery-800.webp') }} 800w, {{ asset('images/banners/worldwide-delivery-1600.webp') }} 1600w" sizes="100vw" alt="dooo Wholesale and Retail Delivery to Canada, UK, USA, Italy, New Zealand, Australia, Germany and Switzerland. Premium ladies wear delivered worldwide. Wholesale orders, retail orders, reliable international delivery. Proudly made in Sri Lanka." width="1600" height="639" fetchpriority="high" decoding="async"></a></div></section>
+
 <!-- Shipping -->
 <section id="shipping">
   <div class="wrap pol-grid">

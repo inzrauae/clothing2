@@ -483,3 +483,22 @@ footer{background:#051d13}
 .hero{background:radial-gradient(900px 500px at 10% 20%, rgba(184,149,72,.20), transparent 60%),linear-gradient(120deg,#f8f3e9 0%,#efe4cf 55%,#e8dbc2 100%)}
 .page-hero{background:radial-gradient(700px 360px at 15% 10%,rgba(184,149,72,.20),transparent 60%),linear-gradient(120deg,#f8f3e9 0%,#efe4cf 60%,#e8dbc2 100%)}
 .tr-img,.p-img,.pd-frame,.cart-line .ci,.qa-img,.mini-line .ci{background:#ece4d6}
+
+/* ---------- policy pages ---------- */
+.legal{max-width:860px}
+.legal h2{font-size:clamp(22px,2.4vw,28px);margin:38px 0 12px}
+.legal p,.legal li{color:var(--muted);font-size:16px;line-height:1.75}
+.legal p+p{margin-top:12px}
+.legal ul{margin:12px 0;padding-left:22px;display:grid;gap:8px}
+.legal b{color:var(--green-d)}
+.legal a{color:var(--green);border-bottom:1px solid var(--gold);overflow-wrap:anywhere}
+.legal .legal-date{font-size:14px}
+
+/* Promo banners: full-bleed, edge to edge (artwork has its own text, so the image is shown whole) */
+.promo-banner{padding:56px 0 0}
+.promo-banner.tight{padding:0}
+.promo-banner a,.promo-banner figure{display:block;width:100vw;margin:0 0 0 calc(50% - 50vw);overflow:hidden;background:var(--cream)}
+.promo-banner img{display:block;width:100%;height:auto;transition:transform .8s ease}
+.promo-banner a:hover img{transform:scale(1.01)}
+.promo-banner a:focus-visible{outline:2px solid var(--gold);outline-offset:-4px}
+@media (max-width:640px){.promo-banner{padding-top:36px}.promo-banner.tight{padding:0}}

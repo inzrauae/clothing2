@@ -225,6 +225,9 @@
           <li><a href="shipping.html#guarantee">Money Back Guarantee</a></li>
           <li><a href="contact.html#support">24/7 Online Support</a></li>
           <li><a href="contact.html#faq">FAQ</a></li>
+          <li><a href="refund-policy.html">Refund Policy</a></li>
+          <li><a href="privacy-policy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
         </ul>
       </div>
       <div>

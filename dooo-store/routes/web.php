@@ -25,7 +25,10 @@ Route::controller(StoreController::class)->group(function () {
     Route::get('/about', 'about')->name('about');
     Route::get('/shipping', 'shipping')->name('shipping');
     Route::get('/contact', 'contact')->name('contact');
-    Route::get('/{page}.html', 'legacy')->where('page', 'index|shop|product|cart|checkout|wishlist|about|shipping|contact');
+    Route::get('/refund-policy', 'refundPolicy')->name('refund-policy');
+    Route::get('/privacy-policy', 'privacyPolicy')->name('privacy-policy');
+    Route::get('/terms', 'terms')->name('terms');
+    Route::get('/{page}.html', 'legacy')->where('page', 'index|shop|product|cart|checkout|wishlist|about|shipping|contact|refund-policy|privacy-policy|terms');
 });
 
 Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');

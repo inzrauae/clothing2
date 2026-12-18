@@ -101,7 +101,7 @@
             <span><b>Cash on delivery</b><small>Open and inspect your order before payment. Not right? Exchanges are available for size issues or product defects.</small></span></label>
         </div>
         <label class="agree"><input type="checkbox" id="agree" required>
-          <span>I agree to dooo's <a href="shipping.html" target="_blank">shipping, return &amp; exchange policy</a>.</span></label>
+          <span>I agree to dooo's <a href="terms.html" target="_blank">Terms &amp; Conditions</a>, <a href="refund-policy.html" target="_blank">Refund Policy</a> and <a href="privacy-policy.html" target="_blank">Privacy Policy</a>.</span></label>
         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center"><svg><use href="#i-check"/></svg>Place order</button>
         <p class="sum-note" style="text-align:center;margin-top:14px">Placing your order opens WhatsApp with your order details so our team can confirm it right away.</p>
       </form>
@@ -123,7 +123,7 @@
       form.querySelectorAll(".field").forEach((f) => f.classList.remove("bad"));
       Object.entries(errors).forEach(([k, m]) => { const el = document.getElementById(k); el.closest(".field").classList.add("bad"); document.getElementById(k + "-err").textContent = m; });
       if (Object.keys(errors).length) { document.getElementById(Object.keys(errors)[0]).focus(); return; }
-      if (!document.getElementById("agree").checked) { S.toast("Please accept the shipping & returns policy"); return; }
+      if (!document.getElementById("agree").checked) { S.toast("Please accept the terms and policies"); return; }
 
       const customer = { name: v.name, phone: v.phone, alt: v.alt, address: v.address, city: v.city, district: v.district, notes: v.notes };
       try { localStorage.setItem("dooo-customer", JSON.stringify({ name: v.name, phone: v.phone, alt: v.alt, address: v.address, city: v.city, district: v.district })); } catch (e) {}
