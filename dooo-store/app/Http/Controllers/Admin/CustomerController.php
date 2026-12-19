@@ -7,7 +7,9 @@ use App\Models\Customer;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use App\Support\Audit;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
 
 class CustomerController extends Controller
@@ -61,5 +63,28 @@ class CustomerController extends Controller
         ]));
 
         return back()->with('ok', 'Customer details saved.');
+    }
+
+    /** Set a new sign-in password for a customer (forgotten password), or remove their online access. */
+    public function account(Request $request, Customer $customer): RedirectResponse
+    {
+        if ($request->input('action') === 'remove') {
+            $customer->forceFill(['password' => null, 'remember_token' => null])->save();
+            Audit::log('customer.account_removed', ['customer' => $customer->id]);
+
+            return back()->with('ok', 'Online account removed. Their orders are kept.');
+        }
+
+        $data = $request->validate([
+            'new_password' => ['required', Password::min(8)->letters()->numbers()],
+        ], [], ['new_password' => 'new password']);
+        $customer->forceFill([
+            'password' => $data['new_password'],
+            'remember_token' => null,
+            'registered_at' => $customer->registered_at ?? now(),
+        ])->save();
+        Audit::log('customer.password_reset_by_staff', ['customer' => $customer->id]);
+
+        return back()->with('ok', 'New password set. Share it with the customer privately and ask them to change it after signing in.');
     }
 }

@@ -40,7 +40,22 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('manage', fn (User $user) => $user->canManage());
 
         View::composer('layouts.store', function ($view) {
-            $view->with('catalog', StoreCatalog::build())
+            // Who is signed in (storefront header, checkout pre-fill). Only the shopper's own details.
+            $me = auth('customer')->user();
+            $account = [
+                'signed_in' => (bool) $me,
+                'url' => route('account.index'),
+                'login' => route('account.login'),
+                'register' => route('account.register'),
+            ];
+            if ($me) {
+                $account['name'] = $me->name;
+                $account['profile'] = [
+                    'name' => $me->name, 'phone' => $me->phone, 'alt' => $me->alt_phone,
+                    'address' => $me->address, 'city' => $me->city, 'district' => $me->district,
+                ];
+            }
+            $view->with('catalog', StoreCatalog::build() + ['account' => $account])
                 ->with('assetVersion', config('app.asset_version'));
         });
 

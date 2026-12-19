@@ -48,12 +48,16 @@ class SecurityHeaders
             $h->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
         }
 
-        // Admin, installer and checkout pages must never be indexed or cached by shared proxies
-        if ($request->is('admin', 'admin/*', 'install', 'checkout', 'cart')) {
+        // Admin, installer, account and checkout pages must never be indexed or cached by shared proxies
+        if ($request->is('admin', 'admin/*', 'install', 'checkout', 'cart', 'account', 'account/*')) {
             $h->set('X-Robots-Tag', 'noindex, nofollow');
-            if ($request->is('admin', 'admin/*', 'install')) {
+            if ($request->is('admin', 'admin/*', 'install', 'account', 'account/*')) {
                 $h->set('Cache-Control', 'no-store, private');
             }
+        }
+        // Pages for a signed-in shopper contain their details: keep them out of every cache
+        if (auth('customer')->check()) {
+            $h->set('Cache-Control', 'no-store, private');
         }
 
         // Keep Laravel's detailed debug error page working while developing

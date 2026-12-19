@@ -42,7 +42,7 @@ class StoreTest extends TestCase
     {
         return array_merge([
             'name' => 'Nadeesha Perera', 'phone' => '077 123 4567', 'address' => '12 Temple Road',
-            'city' => 'Maharagama', 'district' => 'Colombo', 'items' => $items,
+            'city' => 'Maharagama', 'district' => 'Colombo', 'items' => $items, 'password' => 'secret123',
         ], $overrides);
     }
 

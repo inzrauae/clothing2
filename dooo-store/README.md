@@ -47,3 +47,23 @@ Run the tests with `php artisan test`.
 - Products with no price show "Price on request". Staff set the agreed price on the order page, and the totals recalculate.
 - Product photos are uploaded to `public/uploads/products`, so no storage symlink is needed on cPanel.
 - Roles: **owner** and **admin** can manage everything; **staff** can't open Settings or Team.
+
+## Customer accounts
+
+- Shoppers sign in with their mobile number (or email) and a password (`auth:customer` guard, `customers` table). Checkout creates the account automatically for anyone not signed in.
+- An order shows in an account only if it was placed while signed in, or the customer entered its order number. That stops someone who registers another person's phone number from seeing that person's orders.
+- **Forgot password:** customers with an email on their account get a single-use reset link that works for 60 minutes (`customer_password_reset_tokens` table). Phone-only customers message the shop on WhatsApp, and staff set a new password under Admin › Customers › Online account.
+- Reset emails need real mail settings in `.env`. With the default `MAIL_MAILER=log` they are only written to `storage/logs/laravel.log`. For a cPanel mailbox:
+
+  ```
+  MAIL_MAILER=smtp
+  MAIL_HOST=mail.dooo.lk
+  MAIL_PORT=465
+  MAIL_USERNAME=info@dooo.lk
+  MAIL_PASSWORD=the-mailbox-password
+  MAIL_ENCRYPTION=ssl
+  MAIL_FROM_ADDRESS=info@dooo.lk
+  MAIL_FROM_NAME=dooo
+  ```
+
+  Then run `php artisan config:clear`.

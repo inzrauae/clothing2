@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Account;
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\InstallController;
@@ -33,6 +34,31 @@ Route::controller(StoreController::class)->group(function () {
 
 Route::post('/orders', [OrderController::class, 'store'])->middleware('throttle:10,1')->name('orders.store');
 Route::post('/contact', [ContactController::class, 'store'])->middleware('throttle:6,1')->name('contact.store');
+
+// Customer accounts
+Route::prefix('account')->name('account.')->group(function () {
+    Route::middleware('guest:customer')->group(function () {
+        Route::get('/login', [Account\AuthController::class, 'showLogin'])->name('login');
+        Route::post('/login', [Account\AuthController::class, 'login'])->middleware('throttle:10,1')->name('login.attempt');
+        Route::get('/register', [Account\AuthController::class, 'showRegister'])->name('register');
+        Route::post('/register', [Account\AuthController::class, 'register'])->middleware('throttle:6,1')->name('register.store');
+        Route::get('/forgot-password', [Account\PasswordResetController::class, 'request'])->name('password.request');
+        Route::post('/forgot-password', [Account\PasswordResetController::class, 'email'])->middleware('throttle:5,1')->name('password.email');
+        Route::get('/reset-password/{token}', [Account\PasswordResetController::class, 'edit'])->name('password.reset');
+        Route::post('/reset-password', [Account\PasswordResetController::class, 'update'])->middleware('throttle:10,1')->name('password.store');
+    });
+
+    Route::middleware('auth:customer')->group(function () {
+        Route::post('/logout', [Account\AuthController::class, 'logout'])->name('logout');
+        Route::get('/', [Account\AccountController::class, 'index'])->name('index');
+        Route::post('/orders/link', [Account\AccountController::class, 'link'])->middleware('throttle:10,1')->name('orders.link');
+        Route::get('/orders/{ref}', [Account\AccountController::class, 'show'])->name('orders.show');
+        Route::post('/orders/{ref}/cancel', [Account\AccountController::class, 'cancel'])->name('orders.cancel');
+        Route::get('/profile', [Account\AccountController::class, 'profile'])->name('profile');
+        Route::put('/profile', [Account\AccountController::class, 'updateProfile'])->name('profile.update');
+        Route::put('/password', [Account\AccountController::class, 'updatePassword'])->name('password.update');
+    });
+});
 
 }); // EnsureInstalled (storefront)
 
@@ -80,6 +106,7 @@ Route::prefix('admin')->name('admin.')->middleware(EnsureInstalled::class)->grou
         Route::get('/customers', [Admin\CustomerController::class, 'index'])->name('customers.index');
         Route::get('/customers/{customer}', [Admin\CustomerController::class, 'show'])->name('customers.show');
         Route::put('/customers/{customer}', [Admin\CustomerController::class, 'update'])->name('customers.update');
+        Route::put('/customers/{customer}/account', [Admin\CustomerController::class, 'account'])->name('customers.account');
         Route::get('/messages', [Admin\MessageController::class, 'index'])->name('messages.index');
         Route::post('/messages/read-all', [Admin\MessageController::class, 'readAll'])->name('messages.readAll');
         Route::get('/messages/{message}', [Admin\MessageController::class, 'show'])->name('messages.show');

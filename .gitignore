@@ -4,3 +4,6 @@ dooo-store-cpanel.zip
 # Raw product photo downloads (web-ready copies live in images/products)
 assets/*-2026*/
 assets/*-2026*.zip
+
+# Update packages for cPanel
+dooo-update-*.zip

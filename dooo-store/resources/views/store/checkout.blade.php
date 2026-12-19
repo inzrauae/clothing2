@@ -25,7 +25,10 @@
   const S = Store, { esc, fmt } = S;
   const root = document.getElementById("coRoot");
   const DISTRICTS = ["Colombo","Gampaha","Kalutara","Kandy","Matale","Nuwara Eliya","Galle","Matara","Hambantota","Jaffna","Kilinochchi","Mannar","Vavuniya","Mullaitivu","Batticaloa","Ampara","Trincomalee","Kurunegala","Puttalam","Anuradhapura","Polonnaruwa","Badulla","Monaragala","Ratnapura","Kegalle"];
+  const ACC = window.DOOO.account || {};
   let saved = {}; try { saved = JSON.parse(localStorage.getItem("dooo-customer") || "{}"); } catch (e) {}
+  /* signed in: start from the account's saved details */
+  if (ACC.signed_in && ACC.profile) Object.entries(ACC.profile).forEach(([k, v]) => { if (v) saved[k] = v; });
 
   const summaryHTML = () => {
     const t = S.Cart.totals();
@@ -65,6 +68,9 @@
     <div class="cart-grid">
       <form id="coForm" novalidate>
         <div class="hp" aria-hidden="true"><label>Leave this field empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+        ${ACC.signed_in
+          ? `<p class="acc-flash" style="margin:0 0 24px">Signed in as <b>${esc(ACC.name || "")}</b>. This order will be saved to <a href="${esc(ACC.url)}">your account</a>.</p>`
+          : ACC.login ? `<p class="acc-flash" style="margin:0 0 24px">Ordered with us before? <a href="${esc(ACC.login)}">Sign in</a> to fill in your saved details.</p>` : ""}
         <div class="co-block">
           <h3><b>1</b>Contact</h3>
           <p>We'll confirm your order on this number, usually via WhatsApp.</p>
@@ -90,6 +96,25 @@
           <label class="pay-opt"><input type="radio" name="pay" checked>
             <span><b>Cash on delivery</b><small>Open and inspect your order before payment. Not right? Exchanges are available for size issues or product defects.</small></span></label>
         </div>
+        ${ACC.signed_in ? "" : `
+        <div class="co-block">
+          <h3><b>4</b>Your dooo account</h3>
+          <p>Choose a password. We'll create your account with your mobile number so you can track this order and check out faster next time. Already have an account with this number? Enter its password.</p>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="password">Password <i>*</i></label>
+              <input id="password" name="password" type="password" required autocomplete="new-password" minlength="8">
+              <span class="err" id="password-err"></span>
+            </div>
+            <div class="field full">
+              <label for="email">Email (optional)</label>
+              <input id="email" name="email" type="email" autocomplete="email">
+              <span class="err" id="email-err"></span>
+            </div>
+          </div>
+          <label class="agree" style="margin:12px 0 0"><input type="checkbox" id="showPw"><span>Show password</span></label>
+          <p class="acc-small" style="margin-top:8px">Password: at least 8 characters, with letters and numbers. Add your email to be able to reset your password yourself if you forget it.</p>
+        </div>`}
         <label class="agree"><input type="checkbox" id="agree" required>
           <span>I agree to dooo's <a href="terms" target="_blank">Terms &amp; Conditions</a>, <a href="refund-policy" target="_blank">Refund Policy</a> and <a href="privacy-policy" target="_blank">Privacy Policy</a>.</span></label>
         <button class="btn btn-primary" type="submit" style="width:100%;justify-content:center"><svg><use href="#i-check"/></svg>Place order</button>
@@ -110,12 +135,16 @@
       if (v.address.length < 5) errors.address = "Please enter your delivery address";
       if (v.city.length < 2) errors.city = "Please enter your city";
       if (!v.district) errors.district = "Please choose your district";
+      if (!ACC.signed_in && ACC.login && !(v.password && v.password.length >= 8 && /[a-z]/i.test(v.password) && /\d/.test(v.password)))
+        errors.password = "Use at least 8 characters, with letters and numbers";
       form.querySelectorAll(".field").forEach((f) => f.classList.remove("bad"));
       Object.entries(errors).forEach(([k, m]) => { const el = document.getElementById(k); el.closest(".field").classList.add("bad"); document.getElementById(k + "-err").textContent = m; });
       if (Object.keys(errors).length) { document.getElementById(Object.keys(errors)[0]).focus(); return; }
       if (!document.getElementById("agree").checked) { S.toast("Please accept the terms and policies"); return; }
 
       const customer = { name: v.name, phone: v.phone, alt: v.alt, address: v.address, city: v.city, district: v.district, notes: v.notes };
+      if (!ACC.signed_in && v.password) customer.password = v.password;
+      if (!ACC.signed_in && v.email) customer.email = v.email;
       try { localStorage.setItem("dooo-customer", JSON.stringify({ name: v.name, phone: v.phone, alt: v.alt, address: v.address, city: v.city, district: v.district })); } catch (e) {}
 
       const btn = form.querySelector('button[type="submit"]');
@@ -147,7 +176,8 @@
           }
           if (win) { win.opener = null; win.location.href = data.whatsapp_url; }
           S.Cart.clear();
-          renderDone({ ref: data.ref, customer }, data.whatsapp_url);
+          delete customer.password; delete customer.email;
+          renderDone({ ref: data.ref, customer, accountUrl: data.account_url, created: data.account_created }, data.whatsapp_url);
         })
         .catch(() => {
           if (win) win.close();
@@ -156,6 +186,7 @@
         });
     });
     form.addEventListener("input", (e) => e.target.closest(".field")?.classList.remove("bad"));
+    document.getElementById("showPw")?.addEventListener("change", (e) => { document.getElementById("password").type = e.target.checked ? "text" : "password"; });
   };
 
   const renderDone = (o, link) => {
@@ -169,8 +200,9 @@
       <div class="ref">Order ref · <b>${o.ref}</b></div>
       <div class="confirm-actions">
         <a class="btn btn-primary" href="${link}" target="_blank" rel="noopener"><svg><use href="#i-wa"/></svg>Send order on WhatsApp</a>
-        <a class="btn btn-ghost" href="shop">Continue shopping</a>
+        ${o.accountUrl ? `<a class="btn btn-ghost" href="${esc(o.accountUrl)}">Track this order</a>` : `<a class="btn btn-ghost" href="shop">Continue shopping</a>`}
       </div>
+      ${o.created ? `<p class="sum-note" style="margin-top:18px">Your dooo account is ready. Sign in any time with <b>${esc(o.customer.phone)}</b> and your password to track this order.</p>` : ""}
       <div class="confirm-steps">
         <div><svg><use href="#i-chat"/></svg><b>We confirm</b><p>Our team replies with your final price and delivery details.</p></div>
         <div><svg><use href="#i-truck"/></svg><b>Fast delivery</b><p>Your order is couriered to your door, islandwide.</p></div>
@@ -178,6 +210,9 @@
       </div>
     </div>`;
     scrollTo({ top: 0, behavior: "smooth" });
+    /* now signed in: point the header account icon at the account */
+    const accBtn = document.getElementById("accBtn");
+    if (accBtn && ACC.url) { accBtn.href = ACC.url; accBtn.setAttribute("aria-label", "My account"); }
   };
 
   renderForm();

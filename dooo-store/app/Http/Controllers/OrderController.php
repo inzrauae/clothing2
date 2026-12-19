@@ -7,11 +7,22 @@ use App\Models\Order;
 use App\Models\Product;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
 
-/** Receives orders from the storefront checkout. Prices are always taken from the database. */
+/**
+ * Receives orders from the storefront checkout. Prices are always taken from the database.
+ * Every order belongs to a customer account: shoppers who are not signed in get an account
+ * created at checkout (phone + the password they choose), or sign in with the password of
+ * the account that already uses their number.
+ */
 class OrderController extends Controller
 {
     public function store(Request $request): JsonResponse
@@ -31,6 +42,8 @@ class OrderController extends Controller
             'city' => ['required', 'string', 'min:2', 'max:80'],
             'district' => ['required', Rule::in(config('store.districts'))],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'password' => ['nullable', 'string', 'max:200'],
+            'email' => ['nullable', 'email', 'max:190'],
             'items' => ['required', 'array', 'min:1', 'max:30'],
             'items.*.id' => ['required', 'string', 'max:20'],
             'items.*.size' => ['required', 'string', 'max:10'],
@@ -76,19 +89,72 @@ class OrderController extends Controller
             ];
         }
 
-        $order = DB::transaction(function () use ($data, $lines, $request) {
+        // Optional email on a new account: used for "Forgot password?" links
+        $email = filled($data['email'] ?? null) ? Str::lower(trim($data['email'])) : null;
+
+        // Who does this order belong to?
+        $account = $request->user('customer');
+        $signedInNow = ! $account;
+        $newAccount = false;
+        if (! $account) {
             $phone = Customer::normalisePhone($data['phone']);
-            $customer = Customer::query()->updateOrCreate(['phone' => $phone], [
-                'name' => $data['name'],
+            $existing = Customer::query()->where('phone', $phone)->first();
+            if ($existing?->hasAccount()) {
+                // The number already has an account: the password signs them in
+                $key = 'customer-login:'.$phone.'|'.$request->ip();
+                if (RateLimiter::tooManyAttempts($key, config('security.login_max_attempts', 5))) {
+                    throw ValidationException::withMessages(['password' => 'Too many attempts. Please wait a few minutes, or message us on WhatsApp.']);
+                }
+                if (! filled($data['password'] ?? null) || ! Hash::check($data['password'], $existing->password)) {
+                    RateLimiter::hit($key, config('security.login_lockout_minutes', 15) * 60);
+                    throw ValidationException::withMessages([
+                        'password' => 'This number already has a dooo account. Enter that account\'s password to place your order.',
+                    ]);
+                }
+                RateLimiter::clear($key);
+                $account = $existing;
+            } else {
+                Validator::make(['password' => $data['password'] ?? null], [
+                    'password' => ['required', Password::min(8)->letters()->numbers()],
+                ], [
+                    'password.required' => 'Choose a password for your dooo account, so you can track this order.',
+                ])->validate();
+                if ($email && Customer::query()->where('email', $email)->where('phone', '!=', $phone)->exists()) {
+                    throw ValidationException::withMessages(['email' => 'This email is already used by another account.']);
+                }
+                $newAccount = true;
+            }
+        }
+
+        $order = DB::transaction(function () use ($data, $lines, $request, &$account, $email) {
+            $phone = Customer::normalisePhone($data['phone']);
+            $details = [
                 'alt_phone' => $data['alt'] ?? null,
                 'address' => $data['address'],
                 'city' => $data['city'],
                 'district' => $data['district'],
-            ]);
+            ];
+            if ($account) {
+                // Remember the latest delivery address on the account
+                $customer = $account;
+                $customer->update($details);
+            } else {
+                // Create the account (or give an existing guest customer record a password)
+                $customer = Customer::query()->firstOrNew(['phone' => $phone]);
+                $customer->fill($details + ['name' => $data['name']]);
+                $customer->forceFill([
+                    'phone' => $phone,
+                    'password' => $data['password'],
+                    'email' => $email,
+                    'registered_at' => now(),
+                ])->save();
+                $account = $customer;
+            }
 
             $order = Order::query()->create([
                 'ref' => Order::newRef(),
                 'customer_id' => $customer->id,
+                'in_account' => true,
                 'name' => $data['name'],
                 'phone' => $phone,
                 'alt_phone' => $data['alt'] ?? null,
@@ -110,12 +176,21 @@ class OrderController extends Controller
             return $order;
         });
 
+        if ($signedInNow) {
+            Auth::guard('customer')->login($account, true);
+            $request->session()->regenerate();
+            $account->forceFill(['last_login_at' => now()])->save();
+            \App\Support\Audit::log($newAccount ? 'customer.registered_at_checkout' : 'customer.checkout_sign_in', ['customer' => $account->id, 'order' => $order->ref]);
+        }
+
         return response()->json([
             'ref' => $order->ref,
             'subtotal' => $order->subtotal,
             'total' => $order->total,
             'items_tbc' => $order->items_tbc,
             'whatsapp_url' => wa_link($order->whatsappText()),
+            'account_url' => route('account.orders.show', $order->ref),
+            'account_created' => $newAccount,
         ], 201);
     }
 }

@@ -9,6 +9,7 @@
   const CFG = window.DOOO.settings || {};
   const WA = String(CFG.whatsapp || "94761400696").replace(/\D/g, "");
   const PAGE = document.body.dataset.page || "";
+  const ACC = window.DOOO.account || null; /* customer account links (server only) */
 
   /* ---------------- helpers ---------------- */
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -124,6 +125,7 @@
   /* ---------------- icons ---------------- */
   const SPRITE = `<svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.3-.6-.4zM12 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4C2.7 15.6 2.2 13.8 2.2 12 2.2 6.6 6.6 2.2 12 2.2s9.8 4.4 9.8 9.8-4.4 9.8-9.8 9.8zM12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.8 1 3.8 1.5 5.8 1.5 6.6 0 12-5.4 12-12S18.6 0 12 0z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></g></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
   <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.6" d="M12 20.5s-8-4.6-8-10.4A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 8 2.5c0 5.8-8 10.4-8 10.4z"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></g></symbol>
@@ -183,6 +185,7 @@
     <a href="./" class="logo" aria-label="dooo home">dooo<sup>®</sup><small>Fashionably Elegant</small></a>
     <div class="nav-right">
       <a class="icon-btn" href="shop#search" aria-label="Search"><svg><use href="#i-search"/></svg></a>
+      ${ACC ? `<a class="icon-btn${PAGE === "account" ? " on" : ""}" href="${esc(ACC.signed_in ? ACC.url : ACC.login)}" aria-label="${ACC.signed_in ? "My account" : "Sign in"}" title="${ACC.signed_in ? "My account" : "Sign in"}" id="accBtn"><svg><use href="#i-user"/></svg>${ACC.signed_in ? '<b class="hdot" aria-hidden="true"></b>' : ""}</a>` : ""}
       <a class="icon-btn" href="wishlist" aria-label="Wishlist" id="wishBtn"><svg><use href="#i-heart"/></svg><b class="hcount" data-count="wish"></b></a>
       <a class="icon-btn" href="cart" aria-label="Shopping bag" id="bagBtn"><svg><use href="#i-bag"/></svg><b class="hcount" data-count="bag"></b></a>
       <button class="icon-btn burger" aria-label="Menu" id="burger"><svg><use href="#i-menu"/></svg></button>
@@ -200,6 +203,7 @@
   <a href="contact">Contact &amp; Support</a>
   <a href="wishlist">Wishlist</a>
   <a href="cart">My Bag</a>
+  ${ACC ? (ACC.signed_in ? `<a href="${esc(ACC.url)}">My Account &amp; Orders</a>` : `<a href="${esc(ACC.login)}">Sign in</a><a href="${esc(ACC.register)}" class="sub">Create an account</a>`) : ""}
 </div>`;
 
   const FOOTER = `

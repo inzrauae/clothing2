@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 class Order extends Model
 {
     protected $fillable = [
-        'ref', 'customer_id', 'name', 'phone', 'alt_phone', 'address', 'city', 'district', 'notes',
+        'ref', 'customer_id', 'in_account', 'name', 'phone', 'alt_phone', 'address', 'city', 'district', 'notes',
         'subtotal', 'delivery_fee', 'discount', 'total', 'items_tbc',
         'status', 'payment_status', 'payment_method', 'tracking_no', 'admin_notes', 'source', 'ip',
     ];
@@ -22,6 +22,7 @@ class Order extends Model
         'discount' => 'integer',
         'total' => 'integer',
         'items_tbc' => 'integer',
+        'in_account' => 'boolean',
     ];
 
     public function items(): HasMany
@@ -65,6 +66,12 @@ class Order extends Model
         $this->subtotal = $sub;
         $this->items_tbc = $tbc;
         $this->total = max(0, $sub + (int) $this->delivery_fee - (int) $this->discount);
+    }
+
+    /** Customers may cancel online only until the shop has confirmed the order. */
+    public function canBeCancelledByCustomer(): bool
+    {
+        return $this->status === 'pending';
     }
 
     public function getStatusLabelAttribute(): string

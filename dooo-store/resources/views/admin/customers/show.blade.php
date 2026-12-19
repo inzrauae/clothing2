@@ -53,6 +53,26 @@
       <div class="f"><label for="notes">Private notes</label><textarea class="in" id="notes" name="notes" rows="3" placeholder="Preferred sizes, styles…">{{ old('notes', $customer->notes) }}</textarea></div>
       <button class="btn btn-primary" type="submit"><x-i n="check"/>Save customer</button>
     </form>
+
+    <div class="card-h" style="border-top:1px solid var(--line, #e5e5e5)"><h2>Online account</h2></div>
+    <div class="card-b" style="display:grid;gap:14px">
+      @if ($customer->hasAccount())
+        <p>Registered {{ $customer->registered_at?->format('j M Y') ?? '' }}{{ $customer->email ? ' · '.$customer->email : '' }}<br><span class="muted">Last sign-in: {{ $customer->last_login_at?->diffForHumans() ?? 'never' }}</span></p>
+      @else
+        <p class="muted">No online account. The customer can create one on the website with this phone number.</p>
+      @endif
+      <form method="post" action="{{ route('admin.customers.account', $customer) }}" style="display:grid;gap:10px">
+        @csrf @method('PUT')
+        <div class="f"><label for="new_password">{{ $customer->hasAccount() ? 'Set a new password (forgotten password)' : 'Create an account with this password' }}</label><input class="in" id="new_password" name="new_password" type="text" autocomplete="off" minlength="8" placeholder="At least 8 characters, letters and numbers"><span class="hint">Share it with the customer privately, e.g. on WhatsApp.</span></div>
+        <button class="btn btn-ghost" type="submit" name="action" value="password"><x-i n="check"/>Set password</button>
+      </form>
+      @if ($customer->hasAccount())
+        <form method="post" action="{{ route('admin.customers.account', $customer) }}" data-confirm="Remove {{ $customer->name }}'s online account? Their orders are kept.">
+          @csrf @method('PUT')
+          <button class="btn btn-ghost" type="submit" name="action" value="remove">Remove online account</button>
+        </form>
+      @endif
+    </div>
   </section>
 </div>
 @endsection
