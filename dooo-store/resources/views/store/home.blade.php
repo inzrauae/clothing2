@@ -47,7 +47,7 @@
 </div>
 
 <!-- Brand banner -->
-<section class="promo-banner"><div class="wrap"><a class="rv-up" href="{{ url('shop') }}" aria-label="Explore the dooo collection"><img src="{{ asset('images/banners/style-elegance-1600.webp') }}" srcset="{{ asset('images/banners/style-elegance-800.webp') }} 800w, {{ asset('images/banners/style-elegance-1600.webp') }} 1600w" sizes="100vw" alt="dooo, Fashionably Elegant: Style that speaks elegance. Three women in tailored office trousers and blouses. Premium quality, stylish designs, trusted brand, easy shopping." width="1600" height="639" loading="lazy" decoding="async"></a></div></section>
+<section class="promo-banner"><div class="wrap"><a class="rv-up" href="{{ url('shop') }}" aria-label="Explore the dooo collection"><img src="{{ asset('images/banners/style-elegance-v2-1600.webp') }}" srcset="{{ asset('images/banners/style-elegance-v2-800.webp') }} 800w, {{ asset('images/banners/style-elegance-v2-1600.webp') }} 1600w, {{ asset('images/banners/style-elegance-v2-1984.webp') }} 1984w" sizes="100vw" alt="dooo, Fashionably Elegant: Style that speaks elegance. Three women in white, forest green and rose blouses with tailored trousers in a sunlit ivory studio. Timeless fashion. Modern you. Explore now." width="1984" height="793" loading="lazy" decoding="async"></a></div></section>
 
 <!-- Signature trousers -->
 <section class="portfolio" id="trousers">

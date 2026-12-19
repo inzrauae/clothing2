@@ -70,7 +70,7 @@
   const BANNERS = {
     All: ["ladies-trousers", 655, "dooo Ladies Trousers: Elegance that moves with you. Tailored for comfort, designed for style. Stylish, comfortable, confident."],
     Linen: ["linen-trousers", 639, "Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance."],
-    other: ["style-elegance", 639, "dooo, Fashionably Elegant: Style that speaks elegance. Timeless fashion, modern you."]
+    other: ["style-elegance-v2", 640, "dooo, Fashionably Elegant: Style that speaks elegance. Timeless fashion. Modern you."]
   };
   BANNERS.Trousers = BANNERS.All;
   const bannerBox = document.getElementById("shopBanner");
