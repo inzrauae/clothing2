@@ -107,12 +107,13 @@ class StoreTest extends TestCase
             }
         }
 
-        // Shirts and blouses range: linen tops also show under "linen", 47 waits for its details
+        // Shirts and blouses range: linen tops also show under "linen", 47 is shown without a price
         $top = Product::where('design_no', '38')->firstOrFail();
         $this->assertSame(['Shirts & Blouses', 'Linen'], $top->toStorefront()['cats']);
         $this->assertSame(1490, (int) Product::where('design_no', '37')->value('price'));
         $draft = Product::where('design_no', '47')->firstOrFail();
-        $this->assertFalse((bool) $draft->is_active);
+        $this->assertTrue((bool) $draft->is_active);
+        $this->assertNull($draft->price);
         $this->assertSame(['Kurtha & Co-ord Sets'], $draft->toStorefront()['cats']);
 
         $p = Product::where('design_no', '18')->firstOrFail();

@@ -574,11 +574,11 @@ The unique criss-cross strap detail at the back adds a special touch, making thi
                 'details' => ['Style: Ladies Top', $crush, 'Neckline: V-Neck', 'Sleeves: Short Sleeves', 'Front Detail: Single Button with Front Pleat Detail', 'Back Detail: V-Neck with Criss-Cross Strap Design', $card, $sizes],
                 'images' => self::gallery('46', 6),
             ] + $base,
-            // No product sheet came with design 47: kept hidden until its name, price and details are confirmed in the admin.
+            // No product sheet came with design 47: shown without a price ("price on request") until one is set in the admin.
             [
                 'design_no' => '47', 'name' => 'White Cutlon Long Kurtha Top',
                 'cats' => ['Kurtha & Co-ord Sets'],
-                'price' => 1990, 'price_large' => 2190, 'colours' => ['White'], 'is_active' => false,
+                'price' => null, 'price_large' => null, 'colours' => ['White'],
                 'description' => 'A graceful white long kurtha top with delicate cutlon detailing, a square neckline, three-quarter sleeves and side slits. Easy to style with trousers or jeans.',
                 'details' => ['Style: Long Kurtha Top', 'Neckline: Square Neck', 'Sleeves: Three-Quarter Sleeves', 'Design Details: Side slits', 'Colour: White', $sizes],
                 'images' => self::gallery('47', 6),
