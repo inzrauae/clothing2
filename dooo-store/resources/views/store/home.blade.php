@@ -80,8 +80,8 @@
       <a href="{{ url('shop') }}" class="btn btn-ghost">Shop all <svg><use href="#i-arrow"/></svg></a>
     </div>
     <div class="col-grid">
-      <a href="{{ url('shop') }}?cat=Linen" class="col col-a rv-up"><img src="{{ asset('images/premium/white-collection.webp') }}" alt="Woman in a white linen shirt and wide-leg trousers in a warm ivory courtyard" width="1024" height="1536" loading="lazy" decoding="async"><div class="col-label"><small>The Signature</small><h3>White by dooo</h3><span>Discover</span></div></a>
-      <a href="{{ url('shop') }}?cat=Linen" class="col col-b rv-up d1"><img src="{{ asset('images/premium/linen-collection.webp') }}" alt="White embroidered kurtha and matching trousers in soft natural light" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Breathable &amp; light</small><h3>Linen by dooo</h3><span>Shop linen</span></div></a>
+      <a href="{{ url('shop') }}?q=linen" class="col col-a rv-up"><img src="{{ asset('images/premium/white-collection.webp') }}" alt="Woman in a white linen shirt and wide-leg trousers in a warm ivory courtyard" width="1024" height="1536" loading="lazy" decoding="async"><div class="col-label"><small>The Signature</small><h3>White by dooo</h3><span>Discover</span></div></a>
+      <a href="{{ url('shop') }}?q=linen" class="col col-b rv-up d1"><img src="{{ asset('images/premium/linen-collection.webp') }}" alt="White embroidered kurtha and matching trousers in soft natural light" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Breathable &amp; light</small><h3>Linen by dooo</h3><span>Shop linen</span></div></a>
       <a href="{{ url('shop') }}?cat=Trousers" class="col col-c rv-up d2"><img src="{{ asset('images/premium/office-collection.webp') }}" alt="Woman in a black blouse and tailored black trousers beside a limestone building" width="1024" height="1536" loading="lazy" decoding="async"><div class="col-label"><small>Desk to dinner</small><h3>The Office Edit</h3><span>Shop trousers</span></div></a>
       <a href="{{ url('shop') }}?cat={{ urlencode('Frocks & Dresses') }}" class="col col-d rv-up d1"><img src="{{ asset('images/premium/frocks-collection.webp') }}" alt="Woman wearing a belted navy, white and red check frock in a sunlit courtyard" width="1200" height="1200" loading="lazy" decoding="async"><div class="col-label"><small>Easy elegance</small><h3>Frocks</h3><span>Shop frocks</span></div></a>
     </div>
@@ -89,7 +89,7 @@
 </section>
 
 <!-- Linen banner -->
-<section class="promo-banner"><div class="wrap"><a class="rv-up" href="{{ url('shop') }}?cat=Linen" aria-label="Shop premium linen trousers"><img src="{{ asset('images/banners/linen-trousers-1600.webp') }}" srcset="{{ asset('images/banners/linen-trousers-800.webp') }} 800w, {{ asset('images/banners/linen-trousers-1600.webp') }} 1600w" sizes="100vw" alt="Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance. Natural, comfortable, timeless." width="1600" height="639" loading="lazy" decoding="async"></a></div></section>
+<section class="promo-banner"><div class="wrap"><a class="rv-up" href="{{ url('shop') }}?cat=Linen%20Trousers%20%26%20Short" aria-label="Shop premium linen trousers"><img src="{{ asset('images/banners/linen-trousers-1600.webp') }}" srcset="{{ asset('images/banners/linen-trousers-800.webp') }} 800w, {{ asset('images/banners/linen-trousers-1600.webp') }} 1600w" sizes="100vw" alt="Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance. Natural, comfortable, timeless." width="1600" height="639" loading="lazy" decoding="async"></a></div></section>
 
 <!-- New arrivals -->
 <section id="arrivals">
@@ -102,7 +102,7 @@
       <div class="filters" id="filters">
         <button class="on" data-f="All">All</button>
         <button data-f="Trousers">Trousers</button>
-        <button data-f="Linen">Linen</button>
+        <button data-f="Linen Trousers &amp; Short">Linen</button>
         <button data-f="Frocks &amp; Dresses">Frocks</button>
         <button data-f="Kurtha &amp; Co-ord Sets">Sets</button>
       </div>

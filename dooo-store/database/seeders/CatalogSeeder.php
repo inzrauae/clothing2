@@ -21,6 +21,12 @@ class CatalogSeeder extends Seeder
     /** Demo categories from the first catalogue, replaced by the ones below. */
     private const RETIRED_CATEGORIES = ['frocks', 'sets', 'tops'];
 
+    /** Earlier category slugs => their current names (products are kept). */
+    private const RENAMED_CATEGORIES = [
+        'three-quarter-shorts' => 'Three Quarter Pants & Short',
+        'shirts-blouses-tops' => 'Shirts & Blouses',
+    ];
+
     public function run(): void
     {
         foreach (config('store.default_settings') as $key => $value) {
@@ -28,26 +34,39 @@ class CatalogSeeder extends Seeder
         }
         Setting::flush();
 
-        // name => [description, shown in the shop]
+        // name => [description, shown in the shop, parent category]
         $cats = [
-            'Trousers' => ['Tailored to sculpt, made to move. Office, casual, three-quarter and linen trousers in sizes 28 to 46 and M to 3XL.', true],
-            'Office & Casual Trousers' => ['Bootcut, pencil-cut, wide-leg and palazzo pants in premium cotton-spandex, for the office and every day.', true],
-            'Three Quarter & Shorts' => ['Three-quarter pants and casual shorts, cut for warm days and easy weekends.', true],
-            'Frocks & Dresses' => ['Easy elegance for every day, from 100% linen shirt frocks to casual checks.', true],
-            'Kurtha & Co-ord Sets' => ['Coordinated kurtha, waistcoat and linen sets. One easy choice, beautifully put together.', true],
-            'Shirts, Blouses & Tops' => ['Versatile shirts, blouses and tops that pair perfectly with your favourite dooo trousers.', false],
-            'Linen' => ['Breathable, light and effortlessly elegant. Imported 100% linen frocks, pants and sets.', true],
+            'Trousers' => ['Tailored to sculpt, made to move. Office, casual, linen, denim and three-quarter trousers in sizes 28 to 46 and M to 3XL.', true, null],
+            'Office & Casual Trousers' => ['Bootcut, pencil-cut, wide-leg and palazzo pants in premium cotton-spandex, for the office and every day.', true, 'Trousers'],
+            'Linen Trousers & Short' => ['Breathable imported linen trousers and shorts, light and effortlessly elegant for warm days.', true, 'Trousers'],
+            'Denim Trousers & Short' => ['Everyday denim trousers and shorts with a flattering, comfortable fit.', true, 'Trousers'],
+            'Three Quarter Pants & Short' => ['Three-quarter pants and casual shorts, cut for warm days and easy weekends.', true, 'Trousers'],
+            'Frocks & Dresses' => ['Easy elegance for every day, from 100% linen shirt frocks to casual checks.', true, null],
+            'Shirts & Blouses' => ['Versatile shirts and blouses that pair perfectly with your favourite dooo trousers.', true, null],
+            'Kurtha & Co-ord Sets' => ['Coordinated kurtha, waistcoat and linen sets. One easy choice, beautifully put together.', true, null],
+            // Hidden from the menus; kept so "linen" still finds linen frocks and sets
+            'Linen' => ['Breathable, light and effortlessly elegant. Imported 100% linen frocks, pants and sets.', false, null],
         ];
 
         Category::query()->whereIn('slug', self::RETIRED_CATEGORIES)->delete();
         Product::query()->whereIn('design_no', self::RETIRED_DESIGNS)->delete();
+        foreach (self::RENAMED_CATEGORIES as $oldSlug => $newName) {
+            if (! Category::query()->where('slug', Str::slug($newName))->exists()) {
+                Category::query()->where('slug', $oldSlug)->update(['name' => $newName, 'slug' => Str::slug($newName)]);
+            }
+        }
 
         $catIds = [];
-        $i = 0;
-        foreach ($cats as $name => [$desc, $active]) {
+        $order = [];
+        foreach ($cats as $name => [$desc, $active, $parent]) {
+            $order[$parent] = ($order[$parent] ?? 0) + 1;
             $catIds[$name] = Category::query()->updateOrCreate(
                 ['slug' => Str::slug($name)],
-                ['name' => $name, 'description' => $desc, 'sort_order' => ++$i, 'is_active' => $active]
+                [
+                    'name' => $name, 'description' => $desc, 'is_active' => $active,
+                    'parent_id' => $parent ? $catIds[$parent] : null,
+                    'sort_order' => $name === 'Linen' ? 90 : $order[$parent],
+                ]
             )->id;
         }
 
@@ -157,7 +176,7 @@ Featuring a stylish sleeveless waistcoat with a V-neckline and front button deta
             ],
             [
                 'design_no' => '32', 'name' => 'Linen Casual Pant',
-                'cats' => ['Trousers', 'Linen'],
+                'cats' => ['Trousers', 'Linen Trousers & Short', 'Linen'],
                 'size_type' => 'alpha', 'price' => 1690, 'price_large' => 1890,
                 'colours' => null, 'tag' => null, 'is_signature' => false,
                 'description' => 'Enjoy effortless comfort and timeless style with our Linen Casual Pant. Made from imported 100% linen material, this pant is a perfect choice for relaxed everyday wear while maintaining a stylish and elegant look.
@@ -256,7 +275,7 @@ Crafted from imported Europe Quality TTR Plain Structure Cotton & Spandex Fabric
             ],
             [
                 'design_no' => '23', 'name' => 'Mid Waist Three Quarter Pant with Side Pockets',
-                'cats' => ['Trousers', 'Three Quarter & Shorts'],
+                'cats' => ['Trousers', 'Three Quarter Pants & Short'],
                 'size_type' => 'waist40', 'price' => 1640, 'price_large' => 1840,
                 'colours' => $trouserColours, 'tag' => null, 'is_signature' => false,
                 'description' => 'Upgrade your everyday style with our Mid Waist Three Quarter Pant, designed to offer a flattering fit with effortless comfort. Made from imported Europe Quality TTR Plain Structure Cotton & Spandex Fabric, it combines a smart look with comfortable flexibility.
@@ -300,7 +319,7 @@ Featuring a classic shirt collar, front button-down design, three-quarter sleeve
             ],
             [
                 'design_no' => '17', 'name' => 'Mid Waist Ladies Casual Shorts with Slant Pockets',
-                'cats' => ['Trousers', 'Three Quarter & Shorts'],
+                'cats' => ['Trousers', 'Three Quarter Pants & Short'],
                 'size_type' => 'waist40', 'price' => 1140, 'price_large' => 1340,
                 'colours' => $trouserColours, 'tag' => null, 'is_signature' => false,
                 'description' => 'Upgrade your everyday wardrobe with our Mid Waist Ladies Casual Shorts, designed to offer a stylish and comfortable look. With a flattering mid-waist fit and elegant slant pocket details, these shorts are perfect for casual outings and everyday wear.
@@ -311,7 +330,7 @@ Made from imported Europe Quality TTR Plain Structure Cotton & Spandex Fabric, t
             ],
             [
                 'design_no' => '16', 'name' => 'High Waist Slant Pocket Three-Quarter Pant with Side Slits',
-                'cats' => ['Trousers', 'Three Quarter & Shorts'],
+                'cats' => ['Trousers', 'Three Quarter Pants & Short'],
                 'size_type' => 'waist40', 'price' => 1640, 'price_large' => 1840,
                 'colours' => $trouserColours, 'tag' => null, 'is_signature' => false,
                 'description' => 'Upgrade your everyday wardrobe with our elegant High Waist Three-Quarter Pants, designed to give you a stylish and comfortable look. The flattering high-waist fit, practical slant pockets, and side slit details create a beautiful combination of elegance and everyday functionality.

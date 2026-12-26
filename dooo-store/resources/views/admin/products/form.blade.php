@@ -136,7 +136,7 @@
         <div class="card-b">
           <div class="checks">
             @forelse($categories as $c)
-              <label class="chip-check"><input type="checkbox" name="categories[]" value="{{ $c->id }}" @checked(in_array($c->id, array_map('intval', $selectedCats), true))><span>{{ $c->name }}</span></label>
+              <label class="chip-check"><input type="checkbox" name="categories[]" value="{{ $c->id }}" @checked(in_array($c->id, array_map('intval', $selectedCats), true))><span>{{ $c->parent_id ? '↳ '.$c->name : $c->name }}</span></label>
             @empty
               <p class="muted">No categories yet.</p>
             @endforelse

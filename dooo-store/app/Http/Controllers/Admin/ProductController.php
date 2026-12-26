@@ -33,7 +33,7 @@ class ProductController extends Controller
 
         return view('admin.products.index', [
             'products' => $products,
-            'categories' => Category::query()->ordered()->get(),
+            'categories' => Category::tree(),
         ]);
     }
 
@@ -46,7 +46,7 @@ class ProductController extends Controller
                 'design_no' => str_pad((string) $next, 2, '0', STR_PAD_LEFT),
                 'size_type' => 'alpha', 'is_active' => true, 'in_stock' => true, 'sort_order' => 0,
             ]),
-            'categories' => Category::query()->ordered()->get(),
+            'categories' => Category::tree(),
         ]);
     }
 
@@ -64,7 +64,7 @@ class ProductController extends Controller
 
         return view('admin.products.form', [
             'product' => $product,
-            'categories' => Category::query()->ordered()->get(),
+            'categories' => Category::tree(),
         ]);
     }
 

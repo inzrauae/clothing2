@@ -34,6 +34,7 @@
       </div>
     </div>
     <div class="filters" id="shopFilters" role="tablist" aria-label="Categories"></div>
+    <div class="filters sub-filters" id="shopSubFilters" role="tablist" aria-label="Sub-categories" hidden></div>
     <div class="shop-meta">
       <span id="resultCount"></span>
       <a href="{{ url('shop') }}" class="clear-link" id="clearAll" hidden>Clear filters</a>
@@ -69,14 +70,14 @@
   const grid = document.getElementById("shopGrid"), search = document.getElementById("search"), sort = document.getElementById("sort");
   const BANNERS = {
     All: ["ladies-trousers", 655, "dooo Ladies Trousers: Elegance that moves with you. Tailored for comfort, designed for style. Stylish, comfortable, confident."],
-    Linen: ["linen-trousers", 639, "Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance."],
+    "Linen Trousers & Short": ["linen-trousers", 639, "Premium Linen Trousers by dooo: crafted from breathable linen for effortless style, all-day comfort and timeless elegance."],
     other: ["style-elegance-v2", 640, "dooo, Fashionably Elegant: Style that speaks elegance. Timeless fashion. Modern you."]
   };
   BANNERS.Trousers = BANNERS.All;
   const bannerBox = document.getElementById("shopBanner");
   const setBanner = (cat) => {
     if (!bannerBox) return;
-    const [name, h, alt] = BANNERS[cat] || BANNERS.other, base = bannerBox.dataset.base, img = bannerBox.querySelector("img");
+    const [name, h, alt] = BANNERS[cat] || BANNERS[S.parentOf(cat)] || BANNERS.other, base = bannerBox.dataset.base, img = bannerBox.querySelector("img");
     if (img.dataset.name === name) return;
     img.dataset.name = name;
     img.srcset = `${base}${name}-800.webp 800w, ${base}${name}-1600.webp 1600w`;
@@ -84,18 +85,33 @@
     img.height = h; img.alt = alt;
   };
   const cats = ["All", ...S.CATS];
+  /* links from before the category update */
+  const LEGACY = { "Three Quarter & Shorts": "Three Quarter Pants & Short", "Shirts, Blouses & Tops": "Shirts & Blouses" };
+  let wantCat = S.qs("cat"), wantQ = S.qs("q") || "";
+  if (LEGACY[wantCat]) wantCat = LEGACY[wantCat];
+  if (wantCat === "Linen") { wantCat = "All"; wantQ = wantQ || "linen"; }
   const LEADS = {
     All: "Elegant, high-quality ladies' wear: trousers, linen frocks, kurtha and co-ord sets, crafted for comfort and confidence.",
     ...(window.DOOO.CAT_DESC || {})
   };
   const state = {
-    cat: cats.includes(S.qs("cat")) ? S.qs("cat") : "All",
-    q: S.qs("q") || "",
+    cat: cats.includes(wantCat) ? wantCat : "All",
+    q: wantQ,
     sort: ["featured", "new", "low", "high", "name"].includes(S.qs("sort")) ? S.qs("sort") : "featured"
   };
   search.value = state.q; sort.value = state.sort;
 
-  document.getElementById("shopFilters").innerHTML = cats.map((c) => `<button data-f="${S.esc(c)}" role="tab">${S.esc(c)}</button>`).join("");
+  const chip = (c, label) => `<button data-f="${S.esc(c)}" role="tab">${S.esc(label || c)}</button>`;
+  document.getElementById("shopFilters").innerHTML = chip("All") + S.CAT_TREE.map((t) => chip(t.name)).join("");
+  const subBox = document.getElementById("shopSubFilters");
+  /* second row: the sub-categories of the chosen main category */
+  const renderSubs = () => {
+    const main = S.parentOf(state.cat) || state.cat;
+    const t = S.CAT_TREE.find((x) => x.name === main);
+    subBox.hidden = !(t && t.children.length);
+    subBox.innerHTML = subBox.hidden ? "" : chip(t.name, "All " + t.name.toLowerCase()) + t.children.map((c) => chip(c)).join("");
+    subBox.querySelectorAll("button").forEach((b) => { b.classList.toggle("on", b.dataset.f === state.cat); b.setAttribute("aria-selected", b.dataset.f === state.cat); });
+  };
 
   const sync = () => {
     const p = new URLSearchParams();
@@ -115,11 +131,13 @@
     if (state.sort === "high") list = [...list].sort((a, b) => (b.price ?? -1) - (a.price ?? -1));
     if (state.sort === "name") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
 
-    document.querySelectorAll("#shopFilters button").forEach((b) => { b.classList.toggle("on", b.dataset.f === state.cat); b.setAttribute("aria-selected", b.dataset.f === state.cat); });
+    const main = S.parentOf(state.cat) || state.cat;
+    document.querySelectorAll("#shopFilters button").forEach((b) => { b.classList.toggle("on", b.dataset.f === main); b.setAttribute("aria-selected", b.dataset.f === main); });
+    renderSubs();
     setBanner(state.cat);
     document.getElementById("shopTitle").innerHTML = state.cat === "All" ? "The <em>Collection</em>" : `${S.esc(state.cat)} <em>by dooo</em>`;
     document.getElementById("shopLead").textContent = LEADS[state.cat] || LEADS.All;
-    document.getElementById("crumbCat").textContent = state.cat === "All" ? "Shop" : state.cat;
+    document.getElementById("crumbCat").textContent = state.cat === "All" ? "Shop" : (S.parentOf(state.cat) ? S.parentOf(state.cat) + " › " : "") + state.cat;
     document.title = (state.cat === "All" ? "Shop Ladies' Wear" : state.cat) + " — dooo";
     document.getElementById("resultCount").innerHTML = `Showing <b>${list.length}</b> ${list.length === 1 ? "piece" : "pieces"}${q ? ` for “${S.esc(state.q)}”` : ""}`;
     document.getElementById("clearAll").hidden = state.cat === "All" && !q && state.sort === "featured";
@@ -129,11 +147,14 @@
     sync();
   };
 
-  document.getElementById("shopFilters").addEventListener("click", (e) => {
+  const pick = (e) => {
     const b = e.target.closest("[data-f]"); if (!b) return;
     state.cat = b.dataset.f; render();
-    b.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
-  });
+    const on = document.querySelector(`#shopFilters button.on`);
+    (b.closest("#shopSubFilters") ? b : on || b).scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  };
+  document.getElementById("shopFilters").addEventListener("click", pick);
+  subBox.addEventListener("click", pick);
   let t; search.addEventListener("input", () => { clearTimeout(t); t = setTimeout(() => { state.q = search.value; render(); }, 160); });
   sort.addEventListener("change", () => { state.sort = sort.value; render(); });
   const wantSearch = location.hash === "#search";

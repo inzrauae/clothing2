@@ -593,3 +593,15 @@ footer{background:#051d13}
 }
 .icon-btn .hdot{position:absolute;top:9px;right:9px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 2px var(--ivory)}
 #accBtn{position:relative}
+
+/* Sub-categories (Trousers › Office & Casual, Linen, Denim, Three Quarter) */
+.sub-filters{margin-top:12px;padding-left:14px;border-left:2px solid var(--gold)}
+.sub-filters[hidden]{display:none!important}
+.sub-filters button{padding:8px 16px;font-size:11px;background:transparent}
+.sub-filters button.on{background:var(--gold-l);color:var(--green-d);border-color:var(--gold)}
+.mnav a.sub2{padding-left:40px;font-size:13px;opacity:.7}
+footer li.f-sub a{padding-left:14px;opacity:.75;font-size:.92em}
+footer li.f-sub a::before{content:"– ";opacity:.6}
+@media (max-width:860px){
+  .sub-filters{position:static;margin-top:0;border-left:0;padding:2px 16px 10px}
+}

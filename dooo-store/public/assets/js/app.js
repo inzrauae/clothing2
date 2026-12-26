@@ -6,6 +6,9 @@
    ========================================================= */
 (() => {
   const { COLOURS, SIZES, CATS, products } = window.DOOO;
+  /* main categories with their sub-categories: [{ name, children: [...] }] */
+  const CAT_TREE = window.DOOO.CAT_TREE || CATS.map((name) => ({ name, children: [] }));
+  const parentOf = (c) => (CAT_TREE.find((t) => t.children.includes(c)) || {}).name || null;
   const CFG = window.DOOO.settings || {};
   const WA = String(CFG.whatsapp || "94761400696").replace(/\D/g, "");
   const PAGE = document.body.dataset.page || "";
@@ -197,7 +200,7 @@
   <button class="close" id="mclose">Close ✕</button>
   <a href="./">Home</a>
   <a href="shop">Shop All</a>
-  ${CATS.map((c) => `<a href="${catUrl(c)}" class="sub">${esc(c)}</a>`).join("")}
+  ${CAT_TREE.map((t) => `<a href="${catUrl(t.name)}" class="sub">${esc(t.name)}</a>${t.children.map((c) => `<a href="${catUrl(c)}" class="sub sub2">${esc(c)}</a>`).join("")}`).join("")}
   <a href="about">Our Story</a>
   <a href="shipping">Shipping &amp; Returns</a>
   <a href="contact">Contact &amp; Support</a>
@@ -219,7 +222,7 @@
         <h5>Shop</h5>
         <ul>
           <li><a href="shop">Shop All</a></li>
-          ${CATS.map((c) => `<li><a href="${catUrl(c)}">${esc(c)}</a></li>`).join("")}
+          ${CAT_TREE.map((t) => `<li><a href="${catUrl(t.name)}">${esc(t.name)}</a></li>${t.children.map((c) => `<li class="f-sub"><a href="${catUrl(c)}">${esc(c)}</a></li>`).join("")}`).join("")}
         </ul>
       </div>
       <div>
@@ -502,7 +505,7 @@ ${p.colours
   addEventListener("DOMContentLoaded", () => { updateBadges(); enhance(); sweepImages(); });
 
   window.Store = {
-    WA, COLOURS, SIZES, CATS, products, PAGE,
+    WA, COLOURS, SIZES, CATS, CAT_TREE, parentOf, products, PAGE,
     esc, fmt, waLink, find, imgSrc, sizesOf, priceFor, priceHTML, qs, isWaist, largeLabel, catUrl,
     Cart, Wish, onChange, toast, buzz, card, optsHTML, bindOpts, validOpts, quickAdd, enhance, sweepImages
   };

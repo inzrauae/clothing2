@@ -109,13 +109,30 @@ class Product extends Model
         return $this->price;
     }
 
+    /**
+     * Category names for the storefront, most general first. A product in a sub-category
+     * also counts as being in its main category (Linen Trousers & Short ⇒ Trousers).
+     */
+    public function categoryNames(): array
+    {
+        $names = [];
+        foreach ($this->categories->sortBy(fn ($c) => [$c->parent_id ? 1 : 0, $c->sort_order]) as $c) {
+            if ($c->parent) {
+                $names[] = $c->parent->name;
+            }
+            $names[] = $c->name;
+        }
+
+        return array_values(array_unique($names));
+    }
+
     /** Shape used by the storefront JavaScript (window.DOOO.products). */
     public function toStorefront(): array
     {
         return [
             'id' => $this->design_no,
             'name' => $this->name,
-            'cats' => $this->categories->sortBy('sort_order')->pluck('name')->values()->all(),
+            'cats' => $this->categoryNames(),
             'img' => $this->image_url ?? '',
             'imgs' => $this->galleryUrls(),
             'details' => $this->detailLines(),
