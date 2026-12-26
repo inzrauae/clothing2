@@ -15,8 +15,8 @@ use Illuminate\Support\Str;
  */
 class CatalogSeeder extends Seeder
 {
-    /** Demo designs from the first catalogue that are no longer sold. */
-    private const RETIRED_DESIGNS = ['21', '22', '37', '38'];
+    /** Demo designs from the first catalogue that are no longer sold (37 and 38 are reused by real designs). */
+    private const RETIRED_DESIGNS = ['21', '22'];
 
     /** Demo categories from the first catalogue, replaced by the ones below. */
     private const RETIRED_CATEGORIES = ['frocks', 'sets', 'tops'];
@@ -440,27 +440,149 @@ Featuring a stylish mid-waist pencil-cut design with elegant side pocket button 
             ],
         ];
 
+        // The shirts and blouses range follows the first trouser designs
+        array_splice($products, 4, 0, self::shirtsAndBlouses());
+
         foreach ($products as $order => $p) {
-            $product = Product::query()->updateOrCreate(['design_no' => $p['design_no']], [
-                'name' => $p['name'],
-                'slug' => Str::slug($p['name'].'-'.$p['design_no']),
-                'description' => $p['description'],
-                'details' => implode("\n", $p['details']),
-                'image' => $p['images'][0],
-                'images' => $p['images'],
-                'size_type' => $p['size_type'],
-                'colours' => $p['colours'],
-                'price' => $p['price'],
-                'price_large' => $p['price_large'],
-                'compare_price' => null,
-                'price_from' => false,
-                'tag' => $p['tag'],
-                'is_signature' => $p['is_signature'],
-                'is_active' => true,
-                'in_stock' => true,
-                'sort_order' => $order + 1,
-            ]);
-            $product->categories()->sync(array_map(fn ($c) => $catIds[$c], $p['cats']));
+            self::saveProduct($p, $order + 1, $catIds);
         }
+    }
+
+    /** Creates or updates one catalogue design and its categories. */
+    public static function saveProduct(array $p, int $sortOrder, array $catIds): Product
+    {
+        $product = Product::query()->updateOrCreate(['design_no' => $p['design_no']], [
+            'name' => $p['name'],
+            'slug' => Str::slug($p['name'].'-'.$p['design_no']),
+            'description' => $p['description'],
+            'details' => implode("\n", $p['details']),
+            'image' => $p['images'][0],
+            'images' => $p['images'],
+            'size_type' => $p['size_type'],
+            'colours' => $p['colours'],
+            'price' => $p['price'],
+            'price_large' => $p['price_large'],
+            'compare_price' => null,
+            'price_from' => false,
+            'tag' => $p['tag'],
+            'is_signature' => $p['is_signature'],
+            'is_active' => $p['is_active'] ?? true,
+            'in_stock' => true,
+            'sort_order' => $sortOrder,
+        ]);
+        $product->categories()->sync(array_values(array_filter(array_map(fn ($c) => $catIds[$c] ?? null, $p['cats']))));
+
+        return $product;
+    }
+
+    /** Gallery paths images/products/dfNN/01.webp ... for a design. */
+    private static function gallery(string $designNo, int $count): array
+    {
+        return array_map(fn ($i) => sprintf('images/products/df%s/%02d.webp', $designNo, $i), range(1, $count));
+    }
+
+    /** Designs 37 to 47: ladies' shirts, blouses and tops (added December 2026). */
+    public static function shirtsAndBlouses(): array
+    {
+        $cardColours = ['Black', 'White', 'Grey', 'Burgundy', 'Navy Blue', 'Brown', 'Olive Green', 'Light Beige'];
+        $crush = 'Fabric: Imported Italian Crush Material';
+        $sizes = 'Available Sizes: M / L / XL / 2XL / 3XL';
+        $card = 'Colours: Multiple colour options, see the colour card in the photos';
+        $base = ['cats' => ['Shirts & Blouses'], 'size_type' => 'alpha', 'tag' => null, 'is_signature' => false];
+
+        return [
+            [
+                'design_no' => '37', 'name' => 'Super Cutlon Floral Shirt Top',
+                'price' => 1490, 'price_large' => 1690, 'colours' => ['White'],
+                'description' => 'Upgrade your everyday wardrobe with our elegant Super Cutlon Top, designed to bring a perfect blend of comfort and timeless style. Its beautiful floral cutlon pattern and classic shirt collar create a sophisticated look for any occasion.
+
+Made from imported 100% Cotton Super Cutlon Material, this top features a stylish button-front design, short sleeves and a flattering silhouette. A perfect choice to pair with jeans, trousers or casual bottoms.',
+                'details' => ['Style: Super Cutlon Top', 'Fabric: Imported 100% Cotton Super Cutlon Material', 'Design: Elegant floral pattern', 'Neckline: Classic Shirt Collar', 'Sleeves: Short Sleeves', 'Front Design: Button Detail', 'Colour: White', $sizes],
+                'images' => self::gallery('37', 4),
+            ] + $base,
+            [
+                'design_no' => '38', 'name' => 'Two-Tone Linen Shirt Top',
+                'cats' => ['Shirts & Blouses', 'Linen'],
+                'price' => 1290, 'price_large' => 1490, 'colours' => null,
+                'description' => 'Add a touch of modern elegance to your everyday wardrobe with our stylish Linen Top. Designed with a unique two-tone black and white colour combination, this top offers a smart and fashionable look for both casual and semi-formal occasions.
+
+Made from imported 100% Linen Material, it features a classic shirt collar, front button detailing and a practical chest pocket. The contrasting colour design adds a distinctive touch, making it a versatile addition to your wardrobe.',
+                'details' => ['Style: Linen Top', 'Fabric: Imported 100% Linen Material', 'Design: Two-Tone Colour Block Design', 'Neckline: Classic Shirt Collar', 'Sleeves: Short Sleeves', 'Front Design: Button-Down Front', 'Pocket: One Front Chest Pocket', 'Colours: Black & White', $sizes],
+                'images' => self::gallery('38', 4),
+            ] + $base,
+            [
+                'design_no' => '39', 'name' => 'Linen Long Sleeve Shirt Blouse',
+                'cats' => ['Shirts & Blouses', 'Linen'],
+                'price' => 1690, 'price_large' => 1890, 'colours' => null,
+                'description' => 'Add a touch of timeless elegance to your wardrobe with our Linen Long Sleeve Shirt Blouse. Designed with a classic shirt collar, button-down front and elegant long sleeves, this blouse offers a sophisticated look for both office wear and casual occasions.
+
+Made from imported 100% linen material, it combines natural comfort with a stylish, refined appearance. A versatile wardrobe essential that pairs beautifully with trousers, jeans and skirts.',
+                'details' => ['Style: Long Sleeve Shirt Blouse', 'Fabric: Imported 100% Linen Material', 'Fit: Elegant, comfortable fit', 'Design Details: Classic shirt collar, front button closure, long sleeves with button cuffs and curved hemline', $card, $sizes],
+                'images' => self::gallery('39', 6),
+            ] + $base,
+            [
+                'design_no' => '40', 'name' => 'Puff Sleeve Long Sleeve Shirt Blouse',
+                'price' => 1390, 'price_large' => 1590, 'colours' => $cardColours,
+                'description' => 'Upgrade your wardrobe with our elegant Long Sleeve Shirt Blouse, designed to bring a sophisticated and stylish touch to your everyday look. Featuring a classic shirt collar, front button closure and beautifully gathered puff sleeves, this blouse is perfect for both office wear and casual occasions.
+
+Made from imported Italian Crush material, it combines a stylish appearance with comfortable everyday wear. Pair it with your favourite trousers, jeans or skirts for an effortlessly elegant look.',
+                'details' => ['Style: Long Sleeve Shirt Blouse', $crush, 'Fit: Elegant, comfortable fit', 'Design Details: Classic shirt collar, front button closure, gathered puff sleeves and buttoned cuffs', $card, $sizes],
+                'images' => self::gallery('40', 5),
+            ] + $base,
+            [
+                'design_no' => '41', 'name' => 'Puff Sleeve Peplum Top',
+                'price' => 1090, 'price_large' => 1190, 'colours' => $cardColours,
+                'description' => 'Add a touch of feminine elegance to your wardrobe with our beautifully designed Ladies Peplum Top. Featuring a stylish round neckline, elegant puff sleeves and a flattering peplum silhouette, this top creates a graceful and sophisticated look.
+
+The fitted bodice and beautifully flared bottom give this design a stylish shape, making it perfect for both casual and semi-formal occasions. The back zipper provides a neat and comfortable finish.',
+                'details' => ['Style: Ladies Peplum Top', $crush, 'Design: Elegant Peplum Design', 'Neckline: Round Neck', 'Sleeves: Short Puff Sleeves', 'Back Design: Back Zipper Closure', $card, $sizes],
+                'images' => self::gallery('41', 7),
+            ] + $base,
+            [
+                'design_no' => '42', 'name' => 'Lace-Up Puff Sleeve Shirt Top',
+                'price' => 1290, 'price_large' => 1490, 'colours' => $cardColours,
+                'description' => 'Add a touch of elegance and sophistication to your wardrobe with our beautifully designed Ladies Top. Featuring a stylish shirt collar, front button detailing and fashionable puff sleeves, this top offers a unique and feminine look.
+
+The beautiful side lace-up detailing with adjustable tie ribbons adds a distinctive touch while creating a flattering waistline. Its elegant silhouette makes it perfect for both casual and semi-formal occasions.',
+                'details' => ['Style: Ladies Top', $crush, 'Design: Elegant Waist-Shaping Lace-Up Design', 'Neckline: Classic Shirt Collar', 'Sleeves: Short Puff Sleeves', 'Front Design: Button-Down Front', 'Side Detail: Lace-Up Detailing with Tie Ribbons on Both Sides', $card, $sizes],
+                'images' => self::gallery('42', 6),
+            ] + $base,
+            [
+                'design_no' => '44', 'name' => 'High Neck Ruffle Sleeveless Top',
+                'price' => 1090, 'price_large' => 1290, 'colours' => $cardColours,
+                'description' => 'Add a touch of sophistication to your everyday wardrobe with our elegant Sleeveless Top. Designed with a beautiful high-neck ruffle detail and delicate front pleats, this top creates a graceful and feminine look.
+
+The sleeveless design offers a clean, stylish silhouette, while the back zipper provides a neat and convenient closure. Perfect for office wear, casual outings and semi-formal occasions, this versatile top can be styled effortlessly with trousers, jeans or skirts.',
+                'details' => ['Style: Ladies Sleeveless Top', $crush, 'Neckline: High Neck with Ruffle Detail', 'Sleeves: Sleeveless', 'Front Design: Elegant Pleated Detail', 'Back Closure: Zipper', $card, $sizes],
+                'images' => self::gallery('44', 6),
+            ] + $base,
+            [
+                'design_no' => '45', 'name' => 'Round Neck Sleeveless Fitted Top',
+                'price' => 1090, 'price_large' => 1290, 'colours' => $cardColours,
+                'description' => 'Add a touch of sophistication to your everyday wardrobe with our elegant Sleeveless Top. Designed with a clean round neckline and flattering panel seams, this top creates a graceful, tailored look.
+
+The fitted bodice flows into a softly flared hem, while the back zipper provides a neat and convenient closure. Perfect for office wear, casual outings and semi-formal occasions, it styles effortlessly with trousers, jeans or skirts.',
+                'details' => ['Style: Ladies Sleeveless Top', $crush, 'Neckline: Round Neck', 'Sleeves: Sleeveless', 'Design: Fitted bodice with panel seams and a softly flared hem', 'Back Closure: Zipper', $card, $sizes],
+                'images' => self::gallery('45', 6),
+            ] + $base,
+            [
+                'design_no' => '46', 'name' => 'V-Neck Top with Criss-Cross Back',
+                'price' => 1090, 'price_large' => 1290, 'colours' => $cardColours,
+                'description' => 'Add a touch of elegance to your everyday wardrobe with this stylish Ladies Top. Designed with a flattering V-neckline, short sleeves and a beautiful front pleat detail, this top offers a comfortable yet sophisticated look.
+
+The unique criss-cross strap detail at the back adds a special touch, making this design perfect for office wear, casual outings and everyday styling.',
+                'details' => ['Style: Ladies Top', $crush, 'Neckline: V-Neck', 'Sleeves: Short Sleeves', 'Front Detail: Single Button with Front Pleat Detail', 'Back Detail: V-Neck with Criss-Cross Strap Design', $card, $sizes],
+                'images' => self::gallery('46', 6),
+            ] + $base,
+            // No product sheet came with design 47: kept hidden until its name, price and details are confirmed in the admin.
+            [
+                'design_no' => '47', 'name' => 'White Cutlon Long Kurtha Top',
+                'cats' => ['Kurtha & Co-ord Sets'],
+                'price' => 1990, 'price_large' => 2190, 'colours' => ['White'], 'is_active' => false,
+                'description' => 'A graceful white long kurtha top with delicate cutlon detailing, a square neckline, three-quarter sleeves and side slits. Easy to style with trousers or jeans.',
+                'details' => ['Style: Long Kurtha Top', 'Neckline: Square Neck', 'Sleeves: Three-Quarter Sleeves', 'Design Details: Side slits', 'Colour: White', $sizes],
+                'images' => self::gallery('47', 6),
+            ] + $base,
+        ];
     }
 }

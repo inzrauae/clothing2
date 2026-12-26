@@ -97,8 +97,24 @@ class StoreTest extends TestCase
 
     public function test_catalogue_has_the_real_designs_with_photo_galleries(): void
     {
-        $this->assertSame(33, Product::count());
-        $this->assertNull(Product::where('design_no', '38')->first());
+        $this->assertSame(43, Product::count());
+        $this->assertNull(Product::where('design_no', '21')->first());
+
+        // Every gallery photo is on disk
+        foreach (Product::all() as $product) {
+            foreach ($product->images as $path) {
+                $this->assertFileExists(public_path($path), "DF{$product->design_no}");
+            }
+        }
+
+        // Shirts and blouses range: linen tops also show under "linen", 47 waits for its details
+        $top = Product::where('design_no', '38')->firstOrFail();
+        $this->assertSame(['Shirts & Blouses', 'Linen'], $top->toStorefront()['cats']);
+        $this->assertSame(1490, (int) Product::where('design_no', '37')->value('price'));
+        $draft = Product::where('design_no', '47')->firstOrFail();
+        $this->assertFalse((bool) $draft->is_active);
+        $this->assertSame(['Kurtha & Co-ord Sets'], $draft->toStorefront()['cats']);
+
         $p = Product::where('design_no', '18')->firstOrFail();
         $this->assertCount(9, $p->galleryUrls());
         foreach ($p->images as $path) {
